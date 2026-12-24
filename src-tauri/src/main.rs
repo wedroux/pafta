@@ -63,6 +63,25 @@ async fn kaynak_oku(yol: String) -> Result<ipc::Response, String> {
     fs::read(&yol).map(ipc::Response::new).map_err(|e| format!("Dosya okunamadı: {e}"))
 }
 
+/// Yazıyı düzelt aracının, belgedeki yazı tipinde olmayan harfler için kullanabildiği Windows yazı tipleri.
+#[rustfmt::skip]
+const YAZI_TIPLERI: [&str; 46] = [
+    "arial", "arialbd", "ariali", "arialbi", "times", "timesbd", "timesi", "timesbi", "cour", "courbd", "couri", "courbi",
+    "calibri", "calibrib", "calibrii", "calibriz", "cambria", "cambriab", "cambriai", "cambriaz", "georgia", "georgiab", "georgiai", "georgiaz",
+    "verdana", "verdanab", "verdanai", "verdanaz", "tahoma", "tahomabd", "segoeui", "segoeuib", "segoeuii", "segoeuiz",
+    "trebuc", "trebucbd", "trebucit", "trebucbi", "consola", "consolab", "consolai", "consolaz",
+    "pala", "palab", "palai", "palabi",
+];
+
+#[tauri::command]
+async fn yazi_tipi(dosya: String) -> Result<ipc::Response, String> {
+    if !dosya.rsplit_once('.').is_some_and(|(ad, u)| ["ttf", "ttc"].contains(&u) && YAZI_TIPLERI.contains(&ad)) {
+        return Err("Bu yazı tipi kullanılmıyor.".into());
+    }
+    let windows = std::env::var_os("SystemRoot").ok_or("Windows klasörü bulunamadı.")?;
+    fs::read(Path::new(&windows).join("Fonts").join(dosya)).map(ipc::Response::new).map_err(|e| format!("Yazı tipi okunamadı: {e}"))
+}
+
 /// Dışa aktarılan dosyayı yazar. `yol`: kullanıcının kayıt penceresinde seçtiği dosya (üstüne yazmayı orada onayladı).
 /// `klasor` + `ad`: çok dosyalı çıktı; var olan adın üstüne yazmaz, numara ekler. Yazılan yolu döndürür.
 #[tauri::command]
@@ -384,7 +403,7 @@ fn main() {
         .manage(Okunan::default())
         .manage(Ceviri::default())
         .manage(Bekleyen(Mutex::new(pdf_arg(&args))))
-        .invoke_handler(tauri::generate_handler![bekleyen_dosya, pdf_oku, pdf_kaydet, kaynak_oku, klasor_ac, disa_yaz, cevir, cevir_dur])
+        .invoke_handler(tauri::generate_handler![bekleyen_dosya, pdf_oku, pdf_kaydet, kaynak_oku, yazi_tipi, klasor_ac, disa_yaz, cevir, cevir_dur])
         .run(baglam)
         .expect("Pafta başlatılamadı");
 }
@@ -481,5 +500,13 @@ mod tests {
     fn yol_cozme() {
         assert_eq!(yuzde_coz("C%3A%5C%C3%87izim.pdf").unwrap(), "C:\\Çizim.pdf");
         assert!(yuzde_coz("%zz").is_err());
+    }
+
+    #[test]
+    fn yalniz_listedeki_yazi_tipleri_okunur() {
+        for ad in ["../win.ini", "..\\..\\win.ini", "arial", "arial.fon", "x/arial.ttf", "C:\\Windows\\Fonts\\arial.ttf", "wingding.ttf", ""] {
+            assert!(tauri::async_runtime::block_on(yazi_tipi(ad.into())).is_err(), "{ad}");
+        }
+        assert!(tauri::async_runtime::block_on(yazi_tipi("arial.ttf".into())).is_ok());
     }
 }

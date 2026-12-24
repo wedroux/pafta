@@ -125,7 +125,8 @@ try {
   await tus('Escape', 27);
 
   // Genişlikler: taşma yok, her araca yine ulaşılır. Arama kutusu hem kapalı hem açık, iki temada.
-  for (const koyu of [false, true]) {
+  // Uzun sürer; ikiye bölünüp yan yana koşabilir: node tools/ustbar.mjs acik | koyu
+  for (const koyu of [false, true].filter((k) => !process.argv[2] || process.argv[2] === (k ? 'koyu' : 'acik'))) {
     await boyut(1280); await tema(koyu);
     for (const en of [1600, 1280, 1260, 1259, 1200, 1199, 1100, 1099, 1024, 1000, 999, 960, 959, 800, 799, 720]) {
       const belgede = [1600, 1280, 1024, 800].includes(en), t = koyu ? 'koyu' : 'acik';

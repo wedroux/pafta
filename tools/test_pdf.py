@@ -82,7 +82,38 @@ def cizim():
     d.set_xml_metadata('<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator><rdf:Seq><rdf:li>XMP Yazar</rdf:li></rdf:Seq></dc:creator></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>')
     d.save(OUT / "cizim.pdf")
 
+def yazilar():
+    """Yazı düzeltme için farklı programların yazış biçimleri: her sayfa başka bir kodlama."""
+    import warnings, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    from reportlab.pdfgen import canvas; from reportlab.pdfbase import pdfmetrics; from reportlab.pdfbase.ttfonts import TTFont
+    d = pymupdf.open()
+    def ekle(veri): d.insert_pdf(pymupdf.open("pdf", veri))
+    # 1: reportlab. Gömülmeyen Helvetica ve Times, alt kümeli Arial (tek bayt), iki yana yaslı satır, sağa dayalı sayılar, tablo çizgisi
+    s = io.BytesIO(); c = canvas.Canvas(s, pagesize=(595, 842)); pdfmetrics.registerFont(TTFont("Ar", ARIAL))
+    c.setFont("Helvetica-Bold", 18); c.drawCentredString(297.5, 780, "Deney Raporu")
+    c.setFont("Helvetica", 12); c.drawString(60, 740, "Date: 12.03.2024 Friday")
+    c.setFont("Times-Roman", 12); c.drawString(60, 715, "The yield point is 250 MPa here.")
+    c.setFont("Ar", 12); c.drawString(60, 690, "Akma gerilmesi 250 MPa olarak ölçüldü.")
+    t = c.beginText(60, 665); t.setFont("Ar", 12); t.setWordSpace(4); t.textOut("Bu satır iki yana yaslıdır "); t.setFont("Helvetica-Bold", 12); t.textOut("ve kalin"); t.setFont("Ar", 12); t.textOut(" biter."); t.setWordSpace(0); c.drawText(t)
+    for i, x in enumerate(["12,50", "1.250,00", "7,25"]): c.setFont("Ar", 11); c.drawString(60, 620 - i * 18, f"Kalem {i + 1}"); c.drawRightString(300, 620 - i * 18, x)
+    c.line(102, 632, 102, 580); c.drawString(103, 620, "Not")
+    c.saveState(); c.translate(500, 300); c.rotate(90); c.setFont("Ar", 12); c.drawString(0, 0, "Dik yazı burada"); c.restoreState()
+    c.setFillColorRGB(.9, .95, 1); c.rect(55, 500, 300, 24, fill=1, stroke=0); c.setFillColorRGB(.7, .1, .1); c.setFont("Ar", 13); c.drawString(62, 507, "Renkli zeminde kırmızı yazı")
+    c.beginForm("ust"); c.setFont("Ar", 10); c.drawString(60, 810, "Ortak üst yazı"); c.endForm(); c.doForm("ust"); c.showPage(); c.doForm("ust"); c.setFont("Ar", 12); c.drawString(60, 700, "Üst yazısı ortak ikinci sayfa"); c.save(); ekle(s.getvalue())
+    # 3-4: matplotlib. Type3 ve TrueType
+    for tip in (3, 42):
+        with plt.rc_context({"pdf.fonttype": tip, "font.family": "DejaVu Sans"}):
+            f = plt.figure(figsize=(6, 4)); f.text(.1, .8, "Gerilme uzama grafiği", fontsize=16); f.text(.1, .6, "Maximum stress 420 MPa", fontsize=12); s = io.BytesIO(); f.savefig(s, format="pdf"); plt.close(f); ekle(s.getvalue())
+    # 5: çevrilmiş sayfa
+    p = d.new_page(); p.insert_font("tr", ARIAL); p.insert_text((60, 700), "Yatay sayfadaki yazı", fontname="tr", fontsize=14, rotate=90); p.set_rotation(90)
+    # 6: taranmış gibi görünmez yazı
+    p = d.new_page(); p.insert_text((60, 70), "Gorunmez katman", fontsize=14, render_mode=3)
+    # 7: LaTeX gibi: sözcük arası boşluk harfi yok, harf araları elle sıkıştırılmış, ToUnicode yok, üs var
+    p = d.new_page(); p.insert_text((60, 70), "x", fontsize=1, color=(1, 1, 1)); x = p.get_contents()[-1]
+    d.update_stream(x, b"BT /helv 11 Tf 60 700 Td [(The)-333(stress)-333(is)-333(giv)28(en)-333(b)28(y)-333(E)]TJ /helv 7 Tf 119.5 4 Td [(2)]TJ ET BT /helv 11 Tf 60 680 Td (first) Tj ( second) Tj ( third) Tj T* 0 -14 Td (relative \\(next\\) line) Tj ET")
+    d.save(OUT / "yazilar.pdf", garbage=1); d.close()
+
 import sys
-for f in [g for g in (buyuk, tarama, tablet, form, cizim) if not sys.argv[1:] or g.__name__ in sys.argv[1:]]:
+for f in [g for g in (buyuk, tarama, tablet, form, cizim, yazilar) if not sys.argv[1:] or g.__name__ in sys.argv[1:]]:
     t = time.time(); f(); print(f.__name__, f"{time.time()-t:.1f}s")
 for f in sorted(OUT.glob("*.pdf")): print(f.name, f"{f.stat().st_size/1e6:.1f} MB")

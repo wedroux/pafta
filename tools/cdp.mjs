@@ -107,7 +107,7 @@ export async function baglan(port) {
   };
   const cek = async (ad) => writeFileSync(new URL(ad, CIKTI), Buffer.from((await cmd('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   const git = async (url) => { await cmd('Page.navigate', { url: url.replace(':1427', `:${process.env.PAFTA_PORT ?? 1427}`) }); await bekle(200); };
-  return { cmd, js, olana, surukle, tikla, dugme, arac, cek, git, hatalar, dinle };
+  return { cmd, js, olana, surukle, tikla, dugme, arac, bas, cek, git, hatalar, dinle };
 }
 
 /** İlk gerçek sayfa resmi ekrana gelene kadar bekler. */

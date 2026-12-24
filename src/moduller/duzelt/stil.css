@@ -1,0 +1,13 @@
+.duzelt { position: absolute; inset: 0; pointer-events: none; }
+.duzelt > div { position: absolute; }
+.duzelt img { display: block; width: 100%; height: 100%; }
+.duzelt button { position: absolute; padding: 0; pointer-events: auto; cursor: text; border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--kalem) 22%, transparent); }
+.duzelt button:hover, .duzelt button:focus-visible { box-shadow: 0 0 0 1.5px var(--kalem); background: color-mix(in srgb, var(--kalem) 8%, transparent); outline: 0; }
+.duzelt button[data-degisti] { box-shadow: inset 0 -2px 0 var(--kalem); }
+.duzelt button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--kalem); background: none; }
+.duzelt-kutu { background: var(--yuzey); border: 1px solid var(--cizgi); box-shadow: var(--golge); max-width: min(720px, 80vw); }
+.duzelt-kutu > div { display: flex; }
+.duzelt-kutu input { flex: 1; min-width: 0; max-width: 100%; border: 0; background: none; outline: 0; color: inherit; font: inherit; font-size: 16px; padding: 9px 12px; }
+.duzelt-kutu .dolu { border-radius: 0; }
+.duzelt-kutu p { margin: 0; padding: 6px 12px 8px; border-top: 1px solid var(--ince); color: var(--soluk); }
+.duzelt-kutu .hata { color: var(--kalem); }

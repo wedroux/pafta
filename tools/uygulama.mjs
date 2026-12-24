@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { baglan, bekle, CIKTI, SAYFA_CIZILDI } from './cdp.mjs';
 const kok = new URL('../', import.meta.url), yol = (u) => fileURLToPath(new URL(u, kok));
 const D = join(fileURLToPath(CIKTI), 'uygulama ğş'); rmSync(D, { recursive: true, force: true }); mkdirSync(D);
-for (const f of ['tablet.pdf', 'form.pdf']) copyFileSync(yol('test/pdf/' + f), join(D, f));
+for (const f of ['tablet.pdf', 'form.pdf', 'yazilar.pdf']) copyFileSync(yol('test/pdf/' + f), join(D, f));
 copyFileSync(yol('test/out/cikti/ornek.pdf'), join(D, 'ornek.pdf'));
 const port = 9778;
 const p = spawn(yol('src-tauri/target/release/pafta.exe'), [join(D, 'ornek.pdf')], { stdio: 'ignore', env: { ...process.env, PAFTA_TEST_KIMLIK: 'app.pafta.test', WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection` } });
@@ -53,6 +53,12 @@ try {
   // Birleştirme: iki dosya gerçek okuma komutuyla
   await s.dugme('Açılış'); await bekle(400); await sec([join(D, 'tablet.pdf'), join(D, 'form.pdf')]); await s.js(`[...document.querySelectorAll('.isler button')].find(b=>b.querySelector('strong').innerText==='Birleştir').click()`); await s.olana(`document.querySelectorAll('.bl-liste li').length===2`); await onayla(); bak('birleştirme', await kapandi(), null); await s.olana(SAYFA_CIZILDI); await bekle(500);
   bak('birleşen sekme', await sekme(), 'tablet birleşik'); await farkli('birlesik.pdf'); bak('birleşen dosya diskte', py(`import pymupdf,sys;d=pymupdf.open(sys.argv[1]);print(len(d))`, join(D, 'birlesik.pdf')), String(3 + +py(`import pymupdf,sys;print(len(pymupdf.open(sys.argv[1])))`, join(D, 'form.pdf'))));
+  // Yazıyı düzelt: belgede olmayan harfler Windows'un gerçek yazı tipinden gelir
+  await acil('yazilar.pdf'); await tus('y', 89); await s.olana(`document.querySelectorAll('.duzelt button').length>5`);
+  await s.js(`[...document.querySelectorAll('.duzelt button')].find(b=>b.getAttribute('aria-label')==='Düzelt: The yield point is 250 MPa here.').click()`); await s.olana(`document.activeElement?.getAttribute('aria-label')==='Yazının yeni hâli'`);
+  await s.js('document.activeElement.select()'); await s.cmd('Input.insertText', { text: 'Akma sınırı işte 250 MPa.' }); await s.olana(`!!document.querySelector('.duzelt img')`); await bekle(300); await s.cek('app-duzelt.png');
+  await s.dugme('Uygula'); await s.olana(`document.querySelector('.sekme[data-secili=true]').innerText.trim()==='yazilar-duzeltilmis'`); await s.olana(SAYFA_CIZILDI); await bekle(500); await farkli('duzeltilmis.pdf');
+  bak('düzeltilen yazı diskte, Times New Roman ile', py(`import pymupdf,sys;d=pymupdf.open(sys.argv[1]);t=d[0].get_text().replace(chr(10),'');print('yield' in t,any('TimesNewRoman' in f[3] for f in d[0].get_fonts()),all(h in t for h in 'ışr'))`, join(D, 'duzeltilmis.pdf')), 'False True True');
   // İmza, işaretler, gece
   await acil('form.pdf'); await tus('g', 71); await s.dugme('İşaretler'); await bekle(600); await s.cek('app-gece.png'); await tus('g', 71);
   await s.dugme('Sayfalar'); await bekle(900); await s.cek('app-sayfalar.png'); await tus('i', 73); await bekle(500); await s.cek('app-imza.png'); bak('İ imza penceresi', await s.js(`document.querySelector('.pencere strong')?.innerText`), 'İmzala');

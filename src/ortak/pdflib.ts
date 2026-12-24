@@ -1,4 +1,4 @@
-import { PDFDocument, type PDFFont } from '@cantoo/pdf-lib';
+import { PDFArray, PDFCatalog, PDFDict, PDFDocument, PDFHexString, PDFPageLeaf, PDFPageTree, PDFStream, PDFString, type PDFFont, type PDFObject } from '@cantoo/pdf-lib';
 import type { Baglam } from '../modul';
 
 /**
@@ -28,9 +28,27 @@ export const TUM_IZINLER = {
   documentAssembly: true,
 } as const;
 
+const metinli = (o: PDFObject | undefined): boolean =>
+  o instanceof PDFString || o instanceof PDFHexString || (o instanceof PDFArray ? o.asArray().some(metinli) : o instanceof PDFDict && o.values().some(metinli));
+
+/**
+ * pdf-lib parola koyarken katalog, sayfa ve akış sözlüklerinin içindeki metinleri (dil, sayfa içi not, resim paleti) şifrelemeden yazıyor:
+ * metin açıkta kalıyor, palet de okurken bozuluyor. Ayrı nesne yapılan metin sıkıştırılmış öbeğe girer ve onunla şifrelenir.
+ */
+function metinleriAyir(doc: PDFDocument) {
+  for (const [ref, o] of doc.context.enumerateIndirectObjects()) {
+    const d = o instanceof PDFStream ? o.dict : o instanceof PDFCatalog || o instanceof PDFPageTree || o instanceof PDFPageLeaf || (o instanceof PDFDict && ref.generationNumber) ? o : null;
+    for (const [ad, x] of d?.entries() ?? []) if (metinli(x)) d!.set(ad, doc.context.register(x));
+  }
+}
+
 /** Yazar; kaynak parolalıysa sonuç da aynı parolayla korunur. Parolayı kaldıran araç `sifre: undefined` verir. */
 export async function pdfLibYaz(doc: PDFDocument, sifre: string | undefined) {
-  if (sifre) doc.encrypt({ userPassword: sifre, ownerPassword: sifre, permissions: TUM_IZINLER });
+  if (sifre) {
+    await doc.flush();
+    metinleriAyir(doc);
+    doc.encrypt({ userPassword: sifre, ownerPassword: sifre, permissions: TUM_IZINLER });
+  }
   return doc.save();
 }
 

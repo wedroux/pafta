@@ -17,6 +17,11 @@ Kişisel kullanım için yazıldı. Tauri 2 (Rust), React 19, Vite ve TypeScript
 - İşaretlerin listesi; içindekiler ve yer imi ekleme, adlandırma, silme.
 - İşaretleri sayfaya gömülü yeni bir kopya.
 
+**Yazıyı düzeltme**
+- PDF'in kendi yazısını yerinde değiştirme: satıra tıkla, yeni hâlini yaz, sonucu sayfada gör. Yazı tipi, boyu, rengi ve hizası korunur; sonuç yeni belge olarak açılır.
+- Yazı tipinde olmayan harfler Windows'taki aynı ya da en yakın yazı tipiyle tamamlanır.
+- Sayfanın geri kalanı her düzeltmede karşılaştırılır; başka bir yer değişecekse düzeltme yapılmaz.
+
 **Ölçme**
 - Teknik resimde mesafe, çevre ve alan. Ölçek oranla (1:50) ya da boyu bilinen bir çizgiden ayarlanır; ölçek değişince ölçüler yeniden hesaplanır.
 - Ölçüleri Excel tablosu olarak alma.
@@ -86,7 +91,7 @@ Uygulama `src-tauri\target\release\pafta.exe`, kurulum dosyası `src-tauri\targe
 Arayüz testleri `tools/` altındadır. Gerçek Microsoft Edge'i (varsayılan kurulum yolunda) ve sonuçları denetlemek için Python'u kullanır.
 
 ```powershell
-pip install pymupdf pypdf pillow numpy reportlab python-docx openpyxl
+pip install pymupdf pypdf pillow numpy reportlab matplotlib python-docx openpyxl
 ```
 
 Önce örnek PDF'leri üretin (`test/pdf/`; Windows'taki Arial ve Cambria yazı tiplerini kullanır):
@@ -123,6 +128,9 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 - Dışa aktarmada formüller düz karakter olarak çıkar.
 - Dışa aktarmada birleştirilmiş tablo hücreleri kaybolur.
+- Yazı satır satır düzeltilir; uzayan yazı alt satıra kaymaz. Yeni satır eklenemez.
+- Taranmış yazı, üst üste basılmış yazı ve sağdan sola yazılar düzeltilemez.
+- Yazıyı düzeltmek belge bilgisini, içindekileri ve ekli dosyaları temizlemez. Gizli bilgi için karartma kullanın.
 - Taranmış sayfalardaki yazı alınamaz; OCR yoktur.
 - Birleştirmede içindekiler yalnız ilk PDF'ten gelir.
 - Kırpma içeriği silmez, gizler. Gizli bilgi için karartma kullanın.

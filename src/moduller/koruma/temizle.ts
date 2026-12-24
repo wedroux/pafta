@@ -78,7 +78,7 @@ export function supheli(doc: PDFDocument, sira: number, terimler: string[]): boo
  * Hiçbir içeriğin çizmediği XObject girdilerini siler. Ortak kaynak sözlüğünde karartılan resmin
  * eski hâli, hiçbir sayfa çizmese de sözlükte kaldığı için dosyada yaşardı.
  */
-function kullanilmayanlariAt(doc: PDFDocument) {
+export function kullanilmayanlariAt(doc: PDFDocument) {
   const kullanim = new Map<PDFDict, Set<string>>();
   const gorulen = new Set<string>();
   const kimlik = new Map<object, number>();
@@ -114,9 +114,10 @@ function kullanilmayanlariAt(doc: PDFDocument) {
   for (const [x, k] of kullanim) for (const ad of x.keys()) if (!k.has(ad.decodeText())) x.delete(ad);
 }
 
-function artiklariAt(doc: PDFDocument) {
+/** Hiçbir yerden ulaşılmayan nesneleri siler: değiştirilen içeriğin eski hâli dosyada kalmasın. */
+export function artiklariAt(doc: PDFDocument) {
   const canli = new Set<PDFRef>();
-  const sira: PDFObject[] = [doc.context.trailerInfo.Root!];
+  const sira: PDFObject[] = [doc.context.trailerInfo.Root!, ...(doc.context.trailerInfo.Info ? [doc.context.trailerInfo.Info] : [])];
   while (sira.length) {
     let o = sira.pop()!;
     if (o instanceof PDFRef) {
