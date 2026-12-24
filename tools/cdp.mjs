@@ -1,6 +1,6 @@
 // Ekransız Edge'i ya da açık Pafta penceresini (port) süren küçük yardımcı.
-import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -8,16 +8,42 @@ export const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 export const CIKTI = new URL('../test/out/', import.meta.url);
 mkdirSync(CIKTI, { recursive: true });
 
+/** Kapanan Edge dosyaları kısa süre kilitli tutabilir; birkaç saniye yeniden denenir. */
+const sil = (yol) => { try { rmSync(yol, { recursive: true, force: true, maxRetries: 20, retryDelay: 50 }); } catch (h) { console.warn('profil silinemedi:', yol, h.code); } };
+const yasiyor = (pid) => { try { process.kill(pid, 0); return true; } catch (h) { return h.code === 'EPERM'; } };
+
+/** Dışarıdan öldürülen testler temizlik yapamaz. Adındaki süreç artık yoksa profil sahipsizdir: Edge'i kapatılır, klasörü silinir. */
+function sahipsizleriSil() {
+  const l = readdirSync(tmpdir()).filter((ad) => { const m = /^pafta-(?:e-)?(\d+)-\w{6}$/.exec(ad); return m && !yasiyor(+m[1]); });
+  if (!l.length) return;
+  const kod = `Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -match '${l.join('|')}' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
+  spawnSync('powershell.exe', ['-NoProfile', '-Command', kod], { stdio: 'ignore' });
+  for (const ad of l) sil(join(tmpdir(), ad));
+}
+
+/** Edge'i geçici profille açar. Profil `bitir` ile, test yarıda kalırsa süreç çıkarken silinir. */
+export function edgeBaslat(onek, secenekler) {
+  sahipsizleriSil();
+  const profil = mkdtempSync(join(tmpdir(), `${onek}${process.pid}-`));
+  const p = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', [`--user-data-dir=${profil}`, '--no-first-run', ...secenekler], { stdio: 'ignore' });
+  const kapandi = new Promise((r) => p.once('exit', r));
+  const cikista = () => { p.kill(); sil(profil); };
+  process.once('exit', cikista);
+  return async (s) => {
+    s.cmd('Browser.close').catch(() => {});
+    await Promise.race([kapandi, bekle(3000)]);
+    process.off('exit', cikista);
+    cikista();
+  };
+}
+
 export async function edge({ koyu = false, en = 1280, boy = 860 } = {}) {
   const port = 9400 + Math.floor(Math.random() * 400);
-  const p = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', [
-    '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'pafta-'))}`,
-    `--window-size=${en},${boy}`, '--no-first-run', 'about:blank',
-  ], { stdio: 'ignore' });
+  const bitir = edgeBaslat('pafta-', ['--headless=new', `--remote-debugging-port=${port}`, `--window-size=${en},${boy}`, 'about:blank']);
   const s = await baglan(port);
   await s.cmd('Emulation.setDeviceMetricsOverride', { width: en, height: boy, deviceScaleFactor: 1, mobile: false });
   await s.cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: koyu ? 'dark' : 'light' }] });
-  s.kapat = async () => { await s.cmd('Browser.close').catch(() => {}); p.kill(); };
+  s.kapat = () => bitir(s);
   return s;
 }
 

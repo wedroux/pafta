@@ -261,10 +261,24 @@ fn main() {
 mod tests {
     use super::*;
 
-    fn klasor(ad: &str) -> PathBuf {
+    /// Test bitince, hata verse de kendini siler.
+    struct Klasor(PathBuf);
+    impl std::ops::Deref for Klasor {
+        type Target = PathBuf;
+        fn deref(&self) -> &PathBuf {
+            &self.0
+        }
+    }
+    impl Drop for Klasor {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn klasor(ad: &str) -> Klasor {
         let d = std::env::temp_dir().join(format!("pafta-test-{ad}-{}", std::process::id()));
         fs::create_dir_all(&d).unwrap();
-        d
+        Klasor(d)
     }
 
     #[test]
@@ -276,7 +290,7 @@ mod tests {
         assert_eq!(fs::read(&p).unwrap(), b"%PDF-1.7 yeni %%EOF");
         let y = fs::read_dir(d.join("yedek")).unwrap().next().unwrap().unwrap().path();
         assert_eq!(fs::read(y).unwrap(), b"%PDF-1.7 eski %%EOF");
-        assert_eq!(fs::read_dir(&d).unwrap().count(), 2);
+        assert_eq!(fs::read_dir(&*d).unwrap().count(), 2);
     }
 
     #[test]
