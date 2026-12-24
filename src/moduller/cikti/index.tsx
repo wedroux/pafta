@@ -6,6 +6,7 @@ import { kisitDenetle } from '../koruma/belge';
 import { Alan, Secenek } from '../../ortak/Pencere';
 import type { Duzey } from './kucult';
 import type { Ilerle } from './yapi';
+import { BelgeBilgisi } from './bilgi';
 import './stil.css';
 
 type Bicim = 'docx' | 'md' | 'txt' | 'xlsx' | 'csv' | 'png';
@@ -176,6 +177,7 @@ const ARACLAR: Arac[] = [
   { id: 'disa-aktar', ad: 'Dışa aktar', ne: 'Word, Markdown, metin, Excel, CSV ya da PNG.', es: 'çevir dönüştür kaydet export', tus: 'Ctrl E', grup: 'Dışa aktar', Pencere: Genel },
   ...BICIMLER.map((x): Arac => ({ id: `disa-${x.id}`, ad: x.ad, es: `${x.es} dışa aktar çevir`, grup: 'Dışa aktar', Pencere: PENCERELER[x.id] })),
   { id: 'kucult', ad: 'Dosyayı küçült', ne: 'Resimleri sıkıştırır, yazılar bozulmaz.', es: 'sıkıştır boyut azalt', grup: 'Dışa aktar', Pencere: Kucult },
+  { id: 'belge-bilgisi', ad: 'Belge bilgisi', ne: 'Başlık, yazar, konu; program adı ve tarihler.', es: 'özellikler üst veri metadata yazar başlık', grup: 'Belge', Pencere: BelgeBilgisi },
 ];
 
 function Kisayol() {

@@ -56,7 +56,7 @@ const tema = async (koyu) => { if ((await s.js(`document.documentElement.dataset
 
 try {
   await s.git('http://localhost:1427/?dosya=buyuk-kitap.pdf'); await s.olana(SAYFA_CIZILDI); await bekle(800);
-  bak('tek "Araçlar" düğmesi kalktı, iş sırasıyla gruplar', await gorunen(), ['Sayfalar', 'İşaretle', 'İmzala', 'Düzen', 'Koru', 'Aktar', 'Görünüm']);
+  bak('tek "Araçlar" düğmesi kalktı, iş sırasıyla gruplar', await gorunen(), ['Sayfalar', 'İşaretle', 'Ölç', 'İmzala', 'Düzen', 'Koru', 'Aktar', 'Görünüm']);
 
   // Her araca ulaşılır: menülerin toplamı Ctrl K'deki araç listesine eşit, hiçbiri iki yerde değil.
   const hepsi = await butunAraclar();

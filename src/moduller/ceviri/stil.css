@@ -1,0 +1,10 @@
+.ceviri { display: grid; gap: 12px; }
+.ceviri h2 { margin: 0; }
+.ceviri-is, .ceviri-dugmeler button { padding: 7px 10px; border: 1px solid var(--ince); border-radius: 6px; text-align: center; }
+.ceviri-is:hover, .ceviri-dugmeler button:hover { border-color: var(--cizgi); }
+.ceviri-sonuc { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; line-height: 1.5; margin-top: 6px; }
+.ceviri-dugmeler { display: flex; flex-wrap: wrap; gap: 6px; }
+.ceviri-uyari { padding: 10px; border: 1px solid var(--kalem); border-radius: 6px; }
+.ceviri-uyari button { display: block; margin-top: 6px; }
+.panel .ceviri .hata { color: var(--kalem); }
+.ceviri-not { font-size: 12px; border-top: 1px solid var(--ince); padding-top: 10px; }

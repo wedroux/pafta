@@ -53,7 +53,7 @@ try {
 
   // Metin seçip küçük menüden
   await olc(); await ciz(62, 79, 300, 79);
-  bak('seçim menüsü', await s.js(`[...document.querySelectorAll('.metin-balonu button')].map(b=>b.innerText.trim())`), ['Vurgula', 'Altını çiz', 'Üstünü çiz', 'Dalgalı']);
+  bak('seçim menüsü', await s.js(`[...document.querySelectorAll('.metin-balonu button')].map(b=>b.innerText.trim())`), ['Vurgula', 'Altını çiz', 'Üstünü çiz', 'Dalgalı', 'Çevir']);
   await s.cek('isaretler-secim.png'); await s.dugme('Üstünü çiz'); await bekle(300);
   await ciz(62, 103, 300, 103); await s.dugme('Dalgalı'); await bekle(300);
   await ciz(62, 127, 300, 127); await tus('ü', 186); await bekle(300);

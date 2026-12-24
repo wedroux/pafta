@@ -1,0 +1,6 @@
+.karart-serit ~ .olcum-serit { margin-top: 64px; }
+.olcum-serit button:not(.yazi) { padding: 5px 10px; border: 1px solid var(--ince); border-radius: 6px; font: 14px var(--teknik); }
+.olcum-serit button:not(.yazi):hover { border-color: var(--cizgi); }
+.olcek-hazir { margin-top: -8px; }
+.olcek-hazir button { padding-inline: 2px; }
+.olcek-hazir button[aria-pressed='true'] { background: var(--cizgi); color: var(--kagit); }

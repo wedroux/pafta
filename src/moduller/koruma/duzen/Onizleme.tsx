@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PDFDocument } from '@cantoo/pdf-lib';
 import { useBaglam } from '../../../modul';
 import { motorda, sayfaListesi } from '../belge';
+import { pdfLibYukle } from '../../../ortak/pdflib';
 import { ciz } from '../uygula';
 
 /**
@@ -34,8 +35,7 @@ export function Onizleme({ sayfalar, yap, anahtar, duz }: { sayfalar: number[]; 
               }),
             ),
           };
-        const { PDFDocument } = await import('@cantoo/pdf-lib');
-        let doc = await PDFDocument.load(await parca.current.veri, { password: b.dosya.sifre, updateMetadata: false });
+        let doc = await pdfLibYukle(await parca.current.veri, b.dosya.sifre);
         doc = (await son.current(doc)) ?? doc;
         const veri = await doc.save({ updateFieldAppearances: false });
         if (eski) return;

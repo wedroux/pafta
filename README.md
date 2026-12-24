@@ -1,6 +1,6 @@
 # Pafta
 
-Windows için sade bir PDF uygulaması. Okuma, işaretleme, imzalama, sayfa düzenleme ve dışa aktarma bilgisayarda yapılır; dosyalar hiçbir yere yüklenmez. Arayüz Türkçedir.
+Windows için sade bir PDF uygulaması. Çeviri dışında her iş bilgisayarda yapılır; dosyalar hiçbir yere yüklenmez. Çeviride yalnız seçtiğin yerin ya da açık sayfanın yazısı Claude'a gider. Arayüz Türkçedir.
 
 Kişisel kullanım için yazıldı. Tauri 2 (Rust), React 19, Vite ve TypeScript kullanır; PDF motoru EmbedPDF'tir (PDFium, WebAssembly).
 
@@ -16,6 +16,14 @@ Kişisel kullanım için yazıldı. Tauri 2 (Rust), React 19, Vite ve TypeScript
 - Bir sözcüğü belgenin her yerinde vurgulama.
 - İşaretlerin listesi; içindekiler ve yer imi ekleme, adlandırma, silme.
 - İşaretleri sayfaya gömülü yeni bir kopya.
+
+**Ölçme**
+- Teknik resimde mesafe, çevre ve alan. Ölçek oranla (1:50) ya da boyu bilinen bir çizgiden ayarlanır; ölçek değişince ölçüler yeniden hesaplanır.
+- Ölçüleri Excel tablosu olarak alma.
+
+**Çeviri**
+- Seçilen yeri ya da açık sayfayı Türkçe, İngilizce, Almanca, Fransızca, İspanyolca ya da İtalyancaya çevirme; çeviriyi sayfaya not olarak ekleme.
+- Bilgisayarda kurulu ve oturumu açık [Claude Code](https://claude.com/claude-code) ile, onun aboneliği üzerinden çalışır. API anahtarı kullanmaz. Taranmış sayfayı çevirmez.
 
 **İmza ve form**
 - İmzayı çizerek, yazarak ya da fotoğraftan alarak koyma. En çok üç imza bu bilgisayarda saklanır.
@@ -39,6 +47,7 @@ Kişisel kullanım için yazıldı. Tauri 2 (Rust), React 19, Vite ve TypeScript
 **Dışa aktarma**
 - Word (.docx), Markdown, düz metin, Excel (.xlsx), CSV, PNG (150 ya da 300 dpi); sayfa aralığı seçilebilir. Excel ve CSV yalnız tabloları alır.
 - Dosya küçültme (üç düzey).
+- Belge bilgisini (başlık, yazar, konu, anahtar sözcükler) değiştirme ya da silme.
 
 **Kayıt**
 - Var olan bir PDF'in üstüne yazmadan önce yedeğini alır: dosyanın ilk hâli ve son dört kayıt, `%LOCALAPPDATA%\app.pafta.desktop\yedek` altında. Yedekler eski dosyanın kopyasıdır ve diskte kalır.

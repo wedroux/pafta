@@ -21,6 +21,8 @@ const YOL = {
   kapa: 'M6 6l12 12M18 6L6 18',
   sigdir: 'M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3',
   tutamak: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+  cevir: 'M3 6h10M8 4v2M5 6c.5 4 3 6.500 7 8M11 6c-.5 4-3 6.500-7 8M12 20l4-10 4 10M13.500 17h5',
+  olcu: 'M3 8.500h18v7H3zM7 8.500V12M11 8.500V12M15 8.500V12M19 8.500V12',
   yukari: 'M6 14l6-6 6 6',
   asagi: 'M6 10l6 6 6-6',
 } as const;

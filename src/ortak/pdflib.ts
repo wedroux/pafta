@@ -1,10 +1,21 @@
 import { PDFDocument, type PDFFont } from '@cantoo/pdf-lib';
 import type { Baglam } from '../modul';
 
-/** Belgenin güncel hâlini pdf-lib ile açar; parolalıysa açılırken girilen parolayı kullanır. */
-export async function pdfLibAc(b: Pick<Baglam, 'veri' | 'dosya'>) {
-  return PDFDocument.load(await b.veri(), { password: b.dosya.sifre, updateMetadata: false });
+/**
+ * PDF'i pdf-lib ile açar. pdf-lib parolayı çözerken belge bilgisinin (başlık, yazar) bağını düşürüyor: bilgi kayboluyor,
+ * eski ad da sahipsiz bir nesne olarak dosyada kalıyor. Bağ, çözülmemiş hâlinden okunup geri konur.
+ */
+export async function pdfLibYukle(veri: Uint8Array | ArrayBuffer, sifre: string | undefined) {
+  const doc = await PDFDocument.load(veri, { password: sifre, updateMetadata: false });
+  if (sifre !== undefined && !doc.context.trailerInfo.Info) {
+    const ham = await PDFDocument.load(veri, { ignoreEncryption: true, updateMetadata: false });
+    doc.context.trailerInfo.Info = ham.context.trailerInfo.Info;
+  }
+  return doc;
 }
+
+/** Belgenin güncel hâlini açar; parolalıysa açılırken girilen parolayı kullanır. */
+export const pdfLibAc = async (b: Pick<Baglam, 'veri' | 'dosya'>) => pdfLibYukle(await b.veri(), b.dosya.sifre);
 
 /** Parolayı bilen her şeyi yapabilsin; yazılmazsa pdf-lib bütün izinleri kapatır. */
 export const TUM_IZINLER = {

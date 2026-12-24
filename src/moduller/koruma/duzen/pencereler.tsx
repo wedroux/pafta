@@ -5,7 +5,7 @@ import { sayfaAraligi } from '../../../ortak/aralik';
 import { Alan, Pencere, Secenek } from '../../../ortak/Pencere';
 import { dosyalarSec } from '../../../dosya';
 import { kisitDenetle, motorda, nefes, sayfaListesi } from '../belge';
-import { TUM_IZINLER } from '../../../ortak/pdflib';
+import { pdfLibYukle, TUM_IZINLER } from '../../../ortak/pdflib';
 import { bilgiEkle, filigranEkle, kirpGeriAl, kirpMm, KUTULAR, numaraEkle, yaprakDiz, type Filigran, type Kenarlar, type Secim, type Yaprak, type Yer } from './ciz';
 import { icerikKutusu } from './kutu';
 import { Onizleme } from './Onizleme';
@@ -27,9 +27,8 @@ function useYaz() {
   const b = useBaglam();
   return async (ek: string, is: (d: PDFDocument, veri: Uint8Array) => Promise<PDFDocument | void>) => {
     const veri = await kisitDenetle(b);
-    const { PDFDocument } = await import('@cantoo/pdf-lib');
     const sifre = b.dosya.sifre;
-    let doc = await PDFDocument.load(veri, { password: sifre, updateMetadata: false });
+    let doc = await pdfLibYukle(veri, sifre);
     doc = (await is(doc, veri)) ?? doc;
     if (sifre) doc.encrypt({ userPassword: sifre, ownerPassword: sifre, permissions: TUM_IZINLER });
     b.yeniBelge(`${b.ad}-${ek}`, await doc.save({ updateFieldAppearances: false }), sifre);
@@ -293,8 +292,7 @@ export function YaprakPenceresi({ kapat }: { kapat: () => void }) {
         { flatten: { usage: 'display' } },
       );
     });
-    const { PDFDocument } = await import('@cantoo/pdf-lib');
-    const doc = await yaprakDiz(await PDFDocument.load(duz, { password: sifre, updateMetadata: false }), o);
+    const doc = await yaprakDiz(await pdfLibYukle(duz, sifre), o);
     if (sifre) doc.encrypt({ userPassword: sifre, ownerPassword: sifre, permissions: TUM_IZINLER });
     b.yeniBelge(`${b.ad}-${n}li`, await doc.save(), sifre);
   };

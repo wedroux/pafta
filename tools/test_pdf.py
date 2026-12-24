@@ -71,7 +71,18 @@ def form():
     p.insert_text((60, 360), "İmza:", fontname="tr", fontsize=11); p.draw_line((110, 362), (320, 362))
     d.save(OUT / "form.pdf")
 
+def cizim():
+    """Boyları bilinen teknik resim: 100 mm çizgi ve 50 x 40 mm dikdörtgen; Word'ün bıraktığı gibi iki yerde yazar adı."""
+    mm = 72 / 25.4; d = pymupdf.open()
+    for i in range(2):
+        p = d.new_page(); p.insert_font("tr", ARIAL); p.insert_text((60, 70), f"Mil yatağı, pafta {i + 1}", fontname="tr", fontsize=14)
+        p.draw_line((100, 200), (100 + 100 * mm, 200)); p.draw_rect(pymupdf.Rect(100, 300, 100 + 50 * mm, 300 + 40 * mm))
+        p.insert_textbox((60, 500, 535, 700), "Tensile stress is the applied force divided by the cross-sectional area. The yield point marks the end of elastic behaviour.", fontname="tr", fontsize=12)
+    d.set_metadata({"title": "Eski başlık", "author": "Eski Yazar", "creator": "Örnek Program", "producer": "Örnek Üretici", "creationDate": "D:20240312101500+03'00'"})
+    d.set_xml_metadata('<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator><rdf:Seq><rdf:li>XMP Yazar</rdf:li></rdf:Seq></dc:creator></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>')
+    d.save(OUT / "cizim.pdf")
+
 import sys
-for f in [g for g in (buyuk, tarama, tablet, form) if not sys.argv[1:] or g.__name__ in sys.argv[1:]]:
+for f in [g for g in (buyuk, tarama, tablet, form, cizim) if not sys.argv[1:] or g.__name__ in sys.argv[1:]]:
     t = time.time(); f(); print(f.__name__, f"{time.time()-t:.1f}s")
 for f in sorted(OUT.glob("*.pdf")): print(f.name, f"{f.stat().st_size/1e6:.1f} MB")

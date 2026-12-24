@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useBaglam } from '../../modul';
 import { Alan, Pencere } from '../../ortak/Pencere';
 import { kisitDenetle, KISITLI, motorda } from './belge';
-import { TUM_IZINLER } from '../../ortak/pdflib';
+import { pdfLibYukle, TUM_IZINLER } from '../../ortak/pdflib';
 
 export function ParolaKoy({ kapat }: { kapat: () => void }) {
   const b = useBaglam();
@@ -11,8 +11,7 @@ export function ParolaKoy({ kapat }: { kapat: () => void }) {
   const yap = async () => {
     if (bir !== iki) throw 'İki parola aynı değil.';
     const veri = await kisitDenetle(b);
-    const { PDFDocument } = await import('@cantoo/pdf-lib');
-    const doc = await PDFDocument.load(veri, { password: b.dosya.sifre, updateMetadata: false });
+    const doc = await pdfLibYukle(veri, b.dosya.sifre);
     // Sahip parolası da aynı; açan herkes tam yetkili olur, yalnız parolasız açılamaz.
     doc.encrypt({ userPassword: bir, ownerPassword: bir, algorithm: 'AES-256', permissions: TUM_IZINLER });
     b.yeniBelge(`${b.ad}-parolali`, await doc.save({ updateFieldAppearances: false }), bir);
@@ -53,8 +52,7 @@ export function ParolaKaldir({ kapat }: { kapat: () => void }) {
     const veri = await b.veri();
     const parola = durum === 'sahip-gerek' ? sahip : b.dosya.sifre;
     if (durum === 'sahip-gerek' && (await incele(veri, sahip).catch(() => 'sahip-gerek')) !== 'kaldirilir') throw 'Bu, sahip parolası değil. Kısıtlar duruyor.';
-    const { PDFDocument } = await import('@cantoo/pdf-lib');
-    const doc = await PDFDocument.load(veri, { password: parola ?? '', updateMetadata: false });
+    const doc = await pdfLibYukle(veri, parola ?? '');
     b.yeniBelge(`${b.ad}-parolasiz`, await doc.save({ updateFieldAppearances: false }));
     b.bildir('Parolasız yeni belge hazır, kaydet.');
   };

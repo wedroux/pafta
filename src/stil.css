@@ -235,6 +235,7 @@ header.ust { position: relative; }
 .secenek button + button { border-left: 1px solid var(--ince); }
 .secenek button:hover { background: var(--ince); }
 .secenek button[aria-checked='true'] { background: var(--cizgi); color: var(--kagit); }
+.baglanti { text-decoration: underline; text-underline-offset: 3px; color: var(--kalem); }
 
 /* Gece kâğıdı: sayfa resmi ve üstüne çizilenler terslenir; çarpımla basılan vurgular yazıyı boyar, dokunulmaz. */
 .kagit { position: absolute; inset: 0; }
@@ -251,7 +252,7 @@ header.ust { position: relative; }
   header.ust[data-arama] { gap: 4px; }
   header.ust[data-arama] .menu-dugme { padding: 0 6px; }
 }
-@media (max-width: 999px) {
+@media (max-width: 1039px) {
   header.ust .menuler { display: none; }
   header.ust .toplu { display: block; }
 }
@@ -264,6 +265,7 @@ header.ust { position: relative; }
 }
 @media (max-width: 799px) {
   header.ust { gap: 3px; padding-inline: 8px; }
+  header.ust > .ayrac { display: none; }
 }
 
 @media (max-width: 1000px) {

@@ -5,3 +5,6 @@
 .pencere.cikti .not { font-size: 14px; color: var(--soluk); margin-top: -8px; }
 .pencere.cikti footer { align-items: center; }
 .pencere.cikti footer span { margin-right: auto; font: 14px var(--teknik); color: var(--soluk); font-variant-numeric: tabular-nums; }
+.bilgi-iz { display: flex; gap: 8px; align-items: baseline; }
+.bilgi-iz small { display: block; color: var(--soluk); overflow-wrap: anywhere; }
+.bilgi-bosalt { justify-self: start; }

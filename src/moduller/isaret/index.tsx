@@ -55,6 +55,11 @@ export const isaret: Modul = {
         { id: 'arrow', extends: 'line', defaults: { lineEndings: { start: 'none', end: 'open-arrow' } } },
         { id: 'square', defaults: cizim },
         { id: 'circle', defaults: cizim },
+        // Aynı köşelerden ikinci bir ölçü alınabilsin: tıklama altta kalan ölçüyü seçmez.
+        { id: 'distance', enables: ['annotation-draw'], defaults: { color: kirmizi, interiorColor: kirmizi } },
+        { id: 'perimeter', enables: ['annotation-draw'], defaults: { color: kirmizi } },
+        { id: 'area', enables: ['annotation-draw'], defaults: { color: kirmizi } },
+        { id: 'calibrate', defaults: { color: mavi, strokeWidth: 2 } },
       ],
     }),
   ],

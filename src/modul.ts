@@ -3,7 +3,7 @@ import type { AnyPlugin } from '@embedpdf/core';
 import type { Dosya } from './dosya';
 import type { SimgeAdi } from './Simge';
 
-export const GRUPLAR = ['Sayfalar', 'İşaretle', 'İmzala ve doldur', 'Sayfa düzeni', 'Koru', 'Dışa aktar', 'Görünüm', 'Belge'] as const;
+export const GRUPLAR = ['Sayfalar', 'İşaretle', 'Çevir', 'Ölç', 'İmzala ve doldur', 'Sayfa düzeni', 'Koru', 'Dışa aktar', 'Görünüm', 'Belge'] as const;
 export type Grup = (typeof GRUPLAR)[number];
 
 /** Açık belgenin kabuğu. Araçlar belgeye ve diske yalnız buradan ulaşır. */

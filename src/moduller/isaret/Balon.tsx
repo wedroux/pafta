@@ -2,18 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { SelectionMenu } from '@embedpdf/react/selection';
 import { AnnotationMenu, useAnnotation, useAnnotationState, type Annotation, type AnnotationPatch } from '@embedpdf/react/annotation';
 import { useCapability } from '@embedpdf/react/runtime';
+import { useBaglam } from '../../modul';
 import { METIN, SEKIL, TEMEL, useAracSec } from './araclar';
 import { aracTuru, BOY, hatirla, KALINLIK, RENKLER, yama, type Ayar } from './ayar';
 import { Yardim } from './motor';
 import { Im } from './Simge';
 
 const VURGU = ['highlight', 'note'];
-const KALIN = ['ink', 'line', 'arrow', 'square', 'circle'];
+const KALIN = ['ink', 'line', 'arrow', 'square', 'circle', 'distance', 'perimeter', 'area'];
 const RENKLI = [...METIN, ...KALIN, 'note', 'free-text'];
 const DOLGULU = ['square', 'circle'];
 
 export function Ustluk() {
   const sec = useAracSec();
+  const { arac } = useBaglam();
   return (
     <>
       <SelectionMenu>
@@ -26,6 +28,10 @@ export function Ustluk() {
                 {a.id === 'squiggly' ? 'Dalgalı' : a.ad}
               </button>
             ))}
+          <button onClick={() => arac('cevir')}>
+            <Im ad="cevir" boy={18} />
+            Çevir
+          </button>
         </div>
       </SelectionMenu>
       <AnnotationMenu>

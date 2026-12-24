@@ -2,9 +2,9 @@
 import type { DocumentHandle, PageHandle } from '@embedpdf/engine-core/runtime';
 type PageObjectInfo = Awaited<ReturnType<DocumentHandle['pages']['list']>>['pages'][number];
 import type { Rect } from '@embedpdf/core-geometry';
-import { PDFDocument, PDFName, PDFRawStream } from '@cantoo/pdf-lib';
+import { PDFName, PDFRawStream } from '@cantoo/pdf-lib';
 import { dortgenKutusu, duz, icinde, karakterler, motorda, nefes, sayfaListesi } from './belge';
-import { TUM_IZINLER } from '../../ortak/pdflib';
+import { pdfLibYukle, TUM_IZINLER } from '../../ortak/pdflib';
 import { akisMetni, sayfayiResimle, supheli, temizle } from './temizle';
 
 export type Isaretli = { sira: number; kutular: Rect[]; refler: unknown[] };
@@ -88,7 +88,7 @@ async function uygulanmis(h: Hazir, sifre: string | undefined, dolgu?: string): 
 
 /** Deneme kopyasından dolgu biçimlerini boşaltır. Bulunamazsa kanıt da yoktur. */
 async function dolguyuKaldir(veri: Uint8Array, sifre: string | undefined) {
-  const doc = await PDFDocument.load(veri, { password: sifre, updateMetadata: false });
+  const doc = await pdfLibYukle(veri, sifre);
   let bulunan = 0;
   for (const [ref, o] of doc.context.enumerateIndirectObjects()) {
     if (!(o instanceof PDFRawStream)) continue;
@@ -167,7 +167,7 @@ export async function uygula(h: Hazir, sifre: string | undefined, hepsiResim: bo
   }
 
   const karartilmis = await uygulanmis(h, sifre);
-  const doc = await PDFDocument.load(karartilmis, { password: sifre, updateMetadata: false });
+  const doc = await pdfLibYukle(karartilmis, sifre);
   for (const s of h.sayfalar) if (supheli(doc, s.sira, h.terimler)) resim.add(s.sira);
   if (resim.size)
     await motorda(karartilmis, sifre, async (d: DocumentHandle) => {

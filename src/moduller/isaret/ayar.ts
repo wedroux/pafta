@@ -59,6 +59,8 @@ export function yama(tur: string, a: Ayar, renk = a.color): Record<string, unkno
     return y;
   }
   if (a.color) y.color = a.color;
+  // Ölçü çizgisinin ok başları doludur, çizgiyle aynı renkte kalmalı.
+  if (a.color && tur === 'distance') y.interiorColor = a.color;
   if (a.strokeWidth) y.strokeWidth = a.strokeWidth;
   if (tur === 'square' || tur === 'circle') {
     const dolu = a.dolu;
@@ -80,5 +82,6 @@ export function hatirla(tur: string, ek: Ayar) {
 }
 
 /** İşaretin hangi araçla çizildiği; ok da çizgi türündendir. */
-export const aracTuru = (a: { subtype: string; lineEndings?: { end?: string } }) =>
-  a.subtype === 'line' && a.lineEndings?.end && a.lineEndings.end !== 'none' ? 'arrow' : a.subtype === 'text' ? 'note' : a.subtype;
+const OLCU: Record<string, string> = { 'line-dimension': 'distance', 'polyline-dimension': 'perimeter', 'polygon-dimension': 'area' };
+export const aracTuru = (a: { subtype: string; intent?: string | null; lineEndings?: { end?: string } }) =>
+  OLCU[a.intent ?? ''] ? OLCU[a.intent!] : a.subtype === 'line' && a.lineEndings?.end && a.lineEndings.end !== 'none' ? 'arrow' : a.subtype === 'text' ? 'note' : a.subtype;

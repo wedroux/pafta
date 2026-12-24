@@ -6,6 +6,8 @@ import { Simge, type SimgeAdi } from './Simge';
 const DUGME: Record<Grup, string> = {
   Sayfalar: 'Sayfalar',
   İşaretle: 'İşaretle',
+  Ölç: 'Ölç',
+  Çevir: 'İşaretle',
   'İmzala ve doldur': 'İmzala',
   'Sayfa düzeni': 'Düzen',
   Koru: 'Koru',
