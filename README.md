@@ -138,8 +138,8 @@ Doğrudan bağımlılıklar (lisanslar paketlerin kendi bildirimidir):
 - EmbedPDF'in WebAssembly motoru [PDFium](https://pdfium.googlesource.com/pdfium/)'dan türetilmiştir (paketin `NOTICE.md` dosyası).
 - Dolaylı bağımlılıkların çoğu MIT veya Apache-2.0'dır. npm tarafında ayrıca BSD-3-Clause, 0BSD ve Zlib; Rust tarafında ayrıca MPL-2.0, Unicode-3.0, BSD-3-Clause ve Zlib lisanslı paketler vardır.
 
-Pafta'nın kendi kodu için henüz bir lisans seçilmedi.
+Pafta'nın kendi kodu [MIT lisansı](LICENSE) altındadır. Yukarıdaki üçüncü taraf bileşenler kendi lisanslarıyla gelir.
 
 ## English summary
 
-Pafta is a simple, local-only PDF app for Windows with a Turkish interface, built with Tauri 2, React and EmbedPDF (PDFium). It reads and annotates PDFs, fills and signs forms, reorders, merges and splits pages, redacts, sets passwords and exports to Word, Markdown, text, Excel, CSV and PNG. There is no prebuilt installer: run `npm ci`, then `npx tauri build` (Node 22.12+, Rust 1.94+, WebView2). No license has been chosen for this project yet.
+Pafta is a simple, local-only PDF app for Windows with a Turkish interface, built with Tauri 2, React and EmbedPDF (PDFium). It reads and annotates PDFs, fills and signs forms, reorders, merges and splits pages, redacts, sets passwords and exports to Word, Markdown, text, Excel, CSV and PNG. There is no prebuilt installer: run `npm ci`, then `npx tauri build` (Node 22.12+, Rust 1.94+, WebView2). Pafta's own code is MIT licensed; third-party components keep their own licenses.
