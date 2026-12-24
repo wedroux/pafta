@@ -44,6 +44,6 @@ try {
   for (const type of ['keyDown', 'keyUp']) await s.cmd('Input.dispatchKeyEvent', { type, key: 's', windowsVirtualKeyCode: 83, modifiers: 2 }); await s.olana(`/başka programda/.test(document.querySelector('.bildirim').innerText)`);
   adim.push('dışarıda değişen dosya korundu: ' + (once.equals(readFileSync(a)) && existsSync(yan)));
   adim.push('sekme kopyaya geçti: ' + await s.js(`document.querySelector('.sekme').innerText.trim()`)); await s.cek('app-sekme.png');
-} catch (e) { adim.push('HATA ' + e.message); await s.cek('app-hata.png'); }
+} catch (e) { process.exitCode = 1; adim.push('HATA ' + e.message); await s.cek('app-hata.png'); }
 console.log(adim.join('\n'), '\nkonsol:', s.hatalar);
 await s.cmd('Browser.close').catch(() => {}); await bekle(300); p.kill(); process.exit();
