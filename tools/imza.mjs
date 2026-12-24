@@ -14,7 +14,7 @@ const kutu = (secici) => s.js(`(()=>{const r=document.querySelector(${JSON.strin
 let sayfa;
 const olc = async () => { const [x, y, w] = await s.js(`(()=>{const r=[...document.querySelectorAll('.sahne .kagit')].map(e=>e.getBoundingClientRect()).find(r=>r.width>100);return [r.x,r.y,r.width]})()`); sayfa = (px, py) => [x + (px * w) / 595, y + (py * w) / 595]; };
 const koy = async (px, py) => { await s.olana(`!!document.querySelector('.koyma')`); await bekle(400); const k = sayfa(px, py); await s.cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: k[0], y: k[1] }); await bekle(200); await s.tikla(...k); await s.olana(`!document.querySelector('.koyma')`); await bekle(500); };
-const menu = async (ad) => { await s.dugme('Araçlar'); await bekle(200); await s.js(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.firstChild.textContent===${JSON.stringify(ad)}).click()`); await bekle(500); };
+const menu = async (ad) => { await s.arac(ad); await bekle(500); };
 const pencere = () => s.js(`document.querySelector('[aria-modal=true]')?.getAttribute('aria-label') ?? null`);
 /** Kaydet düğmesinin indirdiği dosyayı yakalar. */
 const kaydet = async (ad) => {

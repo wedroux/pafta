@@ -63,9 +63,25 @@ export async function baglan(port) {
     if (!k) throw new Error('Düğme yok: ' + yazi);
     await tikla(...k);
   };
+  const bas = async (key, vk, modifiers = 0) => { for (const type of ['keyDown', 'keyUp']) await cmd('Input.dispatchKeyEvent', { type, key, windowsVirtualKeyCode: vk, modifiers, ...(key === 'Enter' ? { text: '\r' } : {}) }); };
+  /** Görünen bir öğenin ortası; gerekirse kaydırılır. */
+  const orta = (q) => js(`(()=>{const e=${q};if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return r.width?[r.x+r.width/2,r.y+r.height/2]:null})()`);
+  /** Üst bardaki menüleri sırayla açar, adı `ad` olan aracı gerçek fare tıklamasıyla seçer. */
+  const arac = async (ad) => {
+    const menuler = await olana(`(()=>{const l=[...document.querySelectorAll('header.ust [data-menu]')].filter(b=>b.getClientRects().length).map(b=>b.dataset.menu);return l.length&&l})()`);
+    for (const m of menuler) {
+      await tikla(...await orta(`document.querySelector('header.ust [data-menu="${m}"]')`));
+      await olana(`!!document.querySelector('.arac-menusu[aria-label="${m}"]')`, 3000);
+      const k = await orta(`[...document.querySelectorAll('.arac-menusu [role=menuitem]')].find(b=>b.firstChild.textContent===${JSON.stringify(ad)})`);
+      if (k) return tikla(...k);
+      await bas('Escape', 27);
+      await olana(`!document.querySelector('.arac-menusu')`, 3000);
+    }
+    throw new Error('Araç yok: ' + ad);
+  };
   const cek = async (ad) => writeFileSync(new URL(ad, CIKTI), Buffer.from((await cmd('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
   const git = async (url) => { await cmd('Page.navigate', { url: url.replace(':1427', `:${process.env.PAFTA_PORT ?? 1427}`) }); await bekle(200); };
-  return { cmd, js, olana, surukle, tikla, dugme, cek, git, hatalar, dinle };
+  return { cmd, js, olana, surukle, tikla, dugme, arac, cek, git, hatalar, dinle };
 }
 
 /** İlk gerçek sayfa resmi ekrana gelene kadar bekler. */

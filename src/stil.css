@@ -115,6 +115,7 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .okuma { height: 100%; display: grid; grid-template: auto 1fr / auto 1fr; position: relative; }
 .ust { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: var(--kagit); border-bottom: 1px solid var(--ince); }
 .bosluk { flex: 1; }
+header.ust > :not(.bosluk, .arama) { flex: none; }
 .grup { display: flex; align-items: center; }
 .yuzde { font: 14px var(--teknik); font-variant-numeric: tabular-nums; border: 1px solid var(--ince); border-radius: 4px; background: var(--yuzey); padding: 4px 6px; cursor: text; }
 .yuzde input { border: 0; background: none; outline: 0; padding: 0; width: 4ch; }
@@ -123,8 +124,8 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .komut:hover { color: var(--yazi); border-color: var(--cizgi); }
 .sayfa { font: 14px var(--teknik); color: var(--soluk); font-variant-numeric: tabular-nums; margin-right: 8px; white-space: nowrap; }
 .sayfa input { border: 1px solid var(--ince); border-radius: 4px; background: var(--yuzey); padding: 4px 4px; text-align: center; color: var(--yazi); }
-.arama { display: flex; align-items: center; margin-left: 10px; border: 1px solid var(--ince); border-radius: 6px; background: var(--yuzey); padding-left: 10px; }
-.arama input { border: 0; background: none; outline: 0; width: 190px; height: 32px; }
+.arama { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; margin-left: 4px; border: 1px solid var(--ince); border-radius: 6px; background: var(--yuzey); padding-left: 10px; }
+.arama input { border: 0; background: none; outline: 0; width: 190px; min-width: 80px; flex: 0 1 auto; height: 32px; }
 .arama:focus-within { border-color: var(--kalem); }
 .arama span { font: 13px var(--teknik); color: var(--soluk); min-width: 44px; text-align: right; padding-right: 4px; }
 .arama .ikon { width: 28px; height: 28px; }
@@ -194,15 +195,29 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .perde strong { font: 400 20px var(--teknik); }
 .perde [role=alertdialog] div { display: flex; gap: 8px; }
 
-/* Araçlar menüsü */
-.arac-menusu-alani { position: absolute; inset: 0; z-index: 8; }
-.arac-menusu { position: absolute; top: 50px; left: 12px; width: min(860px, calc(100% - 24px)); max-height: calc(100% - 70px); overflow: auto; columns: 4 180px; column-gap: 0; padding: 14px 8px; background: var(--yuzey); border: 1px solid var(--cizgi); box-shadow: var(--golge); }
-.arac-menusu section { break-inside: avoid; padding: 0 8px 14px; }
-.arac-menusu h2 { font: 400 14px var(--teknik); color: var(--soluk); padding: 0 8px 4px; }
-.arac-menusu button { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 8px; border-radius: 4px; }
-.arac-menusu button:hover { background: var(--ince); }
+/* Üst bar menüleri: iş sırasıyla ayrı düğmeler; dar pencerede hepsi tek "Araçlar" menüsünde toplanır. */
+header.ust { position: relative; }
+.ayrac { flex: none; width: 1px; height: 20px; background: var(--ince); margin: 0 2px; }
+.menuler { display: flex; }
+.menu-kabi { display: contents; }
+.toplu { display: none; }
+.menu-dugme { height: 34px; padding: 0 9px; border-radius: 6px; font: 14px var(--teknik); color: var(--soluk); white-space: nowrap; }
+.menu-dugme:hover, .menu-dugme[aria-expanded='true'] { background: var(--ince); color: var(--yazi); }
+.menu-oku { width: 20px; }
+.menu-oku[aria-expanded='true'] { background: var(--ince); color: var(--yazi); }
+.arac-menusu-alani { position: absolute; top: 100%; left: 0; right: 0; height: 100vh; z-index: 8; }
+.arac-menusu { position: fixed; z-index: 9; min-width: 220px; overflow: auto; padding: 4px; background: var(--yuzey); border: 1px solid var(--cizgi); box-shadow: var(--golge); }
+.arac-menusu section + section { border-top: 1px solid var(--ince); margin-top: 4px; }
+.arac-menusu h2 { font: 400 13px var(--teknik); color: var(--soluk); padding: 6px 10px 2px; }
+.arac-menusu button { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 24px; padding: 4px 10px; white-space: nowrap; }
+.arac-menusu button:hover, .arac-menusu button:focus-visible { background: var(--ince); }
+.arac-menusu button:focus-visible { outline-offset: -2px; }
 .arac-menusu kbd { font: 12px var(--teknik); color: var(--soluk); white-space: nowrap; }
-.komut[aria-expanded='true'] { color: var(--yazi); border-color: var(--cizgi); }
+.arac-menusu.sutunlu { width: min(860px, calc(100vw - 16px)); }
+.sutunlu > div { columns: 4 190px; column-gap: 8px; }
+.sutunlu section { break-inside: avoid; }
+.sutunlu section + section { border-top: 0; margin-top: 0; padding-bottom: 8px; }
+.sutunlu button { gap: 10px; white-space: normal; }
 
 /* Araç pencereleri */
 .perde .pencere { background: var(--yuzey); border: 1px solid var(--cizgi); box-shadow: var(--golge); padding: 22px 24px 18px; display: grid; gap: 16px; width: min(440px, 92vw); max-height: 88vh; overflow: auto; }
@@ -225,6 +240,31 @@ h1, h2, p { margin: 0; font-weight: 400; }
 .kagit { position: absolute; inset: 0; }
 .gece .kagit { filter: invert(.92) hue-rotate(180deg); }
 .gece .kagit ~ div > div:not([style*='multiply']) > img { filter: invert(.92) hue-rotate(180deg); }
+
+/* Üst bar daralınca: önce boşluklar kısalır, sonra düğmeler tek menüye toplanır, en son arama kutusu barın altına iner.
+   Eşikler ölçüldü ("Kaydediliyor" yazısı, dört haneli sayfa sayısı); arama açıkken bar ~210px fazlasını ister. */
+@media (max-width: 1099px) {
+  header.ust { gap: 4px; }
+  .menu-dugme { padding: 0 6px; }
+}
+@media (max-width: 1259px) {
+  header.ust[data-arama] { gap: 4px; }
+  header.ust[data-arama] .menu-dugme { padding: 0 6px; }
+}
+@media (max-width: 999px) {
+  header.ust .menuler { display: none; }
+  header.ust .toplu { display: block; }
+}
+@media (max-width: 1199px) {
+  header.ust[data-arama] .menuler { display: none; }
+  header.ust[data-arama] .toplu { display: block; }
+}
+@media (max-width: 959px) {
+  header.ust .arama { position: absolute; top: calc(100% + 6px); right: 12px; z-index: 3; margin: 0; box-shadow: var(--golge); }
+}
+@media (max-width: 799px) {
+  header.ust { gap: 3px; padding-inline: 8px; }
+}
 
 @media (max-width: 1000px) {
   .isler { grid-template-columns: 1fr 1fr; }

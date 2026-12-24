@@ -129,10 +129,7 @@ const tus = async (key, vk, modifiers = 0) => {
 const metin = (q) => s.js(`document.querySelector(${JSON.stringify(q)})?.innerText ?? ''`);
 const olana = (q, ms) => s.olana(`!!(${q})`, ms);
 const arac = async (ad) => {
-  await s.dugme('Araçlar');
-  await bekle(150);
-  const k = await s.js(`(()=>{const b=[...document.querySelectorAll('.arac-menusu button')].find(b=>b.firstChild.textContent===${JSON.stringify(ad)});const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
-  await s.tikla(...k);
+  await s.arac(ad);
   await bekle(200);
 };
 const tikla = async (q) => {

@@ -50,7 +50,7 @@ const kaydet = async (ad) => {
 /** Görünen sayfanın yeri; genişlik ekrandaki genişliktir. */
 const yer = (w) => s.js(`(()=>{const r=[...document.querySelectorAll('.sahne img')].map(x=>x.getBoundingClientRect()).filter(r=>r.width>200&&r.bottom>300).sort((a,b)=>Math.abs(a.width/a.height-${w}/${w===595?842:595})-Math.abs(b.width/b.height-${w}/${w===595?842:595}))[0];return [r.x,r.y,r.width/${w}]})()`);
 const sayfaya = async (n) => { await s.js(`document.querySelector('.ust .sayfa input').focus()`); await s.cmd('Input.insertText', { text: String(n) }); await tus('Enter', 13); await bekle(1000); };
-const sigdir = async () => { await s.dugme('Araçlar'); await bekle(200); await s.js(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.firstChild.textContent==='Sayfayı sığdır').click()`); await bekle(900); };
+const sigdir = async () => { await s.arac('Sayfayı sığdır'); await bekle(900); };
 try {
   bak('örnek sırları taşıyor', ARA('sizinti.pdf').sizan.length, 14);
   await s.git('http://localhost:1427/?dosya=../out/sizinti.pdf'); await s.olana(SAYFA_CIZILDI); await bekle(500); await sigdir();
@@ -74,7 +74,7 @@ try {
   const r = ARA('sizinti-sonuc.pdf'); bak('hiçbir sır kalmadı', r.sizan, []); console.log('      kalan:', r.metin);
   bak('dışarıdakiler duruyor', (r.metin.match(/kalacak/g) ?? []).length, 8);
   await s.git('http://localhost:1427/?dosya=../out/kilitli.pdf'); await s.olana(`!!document.querySelector('.bekle input')`); await s.js(`document.querySelector('.bekle input').focus()`); await s.cmd('Input.insertText', { text: 'ab12' }); await tus('Enter', 13); await s.olana(SAYFA_CIZILDI); await bekle(500);
-  await s.dugme('Araçlar'); await bekle(200); await s.js(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.firstChild.textContent==='Sayfayı çoğalt').click()`); await bekle(900);
+  await s.arac('Sayfayı çoğalt'); await bekle(900);
   await kaydet('kilitli-sonuc.pdf'); await bekle(300);
   bak('parolalı belge kaydedilir', await s.js(`document.querySelector('.bildirim')?.innerText`), 'Kaydedildi');
   bak('parolası ve sayfası yerinde', py(`import pymupdf as f\nd=f.open('kilitli-sonuc.pdf');n=d.needs_pass;print(bool(n),bool(d.authenticate('ab12')),len(d))`), 'True True 2');

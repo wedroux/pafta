@@ -9,7 +9,7 @@ try {
   for (const duzey of ['Hafif', 'Orta', 'Güçlü']) {
     await s.git('http://localhost:1427/?dosya=../out/foto.pdf'); await s.olana(SAYFA_CIZILDI); await bekle(500);
     await s.js(`(()=>{const a=URL.createObjectURL;URL.createObjectURL=(b)=>{if(b.type==='application/pdf')b.arrayBuffer().then(x=>globalThis.__k=btoa(new Uint8Array(x).reduce((s,c)=>s+String.fromCharCode(c),'')));return a.call(URL,b)}})()`);
-    await s.dugme('Araçlar'); await bekle(200); await s.js(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.innerText.startsWith('Dosyayı küçült')).click()`); await bekle(300);
+    await s.arac('Dosyayı küçült'); await bekle(300);
     await s.dugme(duzey); await s.js(`document.querySelector('.pencere .dolu').click()`);
     await s.olana(`document.querySelector('.sekme[data-secili=true]')?.innerText.includes('küçük')`); await s.olana(SAYFA_CIZILDI); await bekle(300);
     await s.dugme('Kaydet'); await s.olana(`!!globalThis.__k`);

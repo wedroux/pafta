@@ -77,9 +77,8 @@ async function arac(ad, dosya = 'duzen.pdf') {
   await bekle(300);
   await s.olana(SAYFA_CIZILDI);
   await bekle(500);
-  await s.dugme('Araçlar');
-  await bekle(150);
-  await tikla(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.firstChild.textContent===${JSON.stringify(ad)})`);
+  await s.arac(ad);
+  await bekle(120);
   await olana(`document.querySelector('.pencere')`);
 }
 

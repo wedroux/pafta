@@ -1,33 +1,153 @@
-import { useEffect, useRef } from 'react';
-import { GRUPLAR, useBaglam, type Arac } from './modul';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { GRUPLAR, useBaglam, type Arac, type Grup } from './modul';
+import { Simge, type SimgeAdi } from './Simge';
 
-/** Bütün araçlar, gruplu ve tek bakışta. Klavyeyle gezmek için Ctrl K daha hızlıdır. */
-export function AracMenusu({ araclar, kapat }: { araclar: Arac[]; kapat: () => void }) {
+/** Her grup üst barda hangi düğmenin altında. `Record` olduğu için yeni bir grup menüsüz kalamaz. */
+const DUGME: Record<Grup, string> = {
+  Sayfalar: 'Sayfalar',
+  İşaretle: 'İşaretle',
+  'İmzala ve doldur': 'İmzala',
+  'Sayfa düzeni': 'Düzen',
+  Koru: 'Koru',
+  'Dışa aktar': 'Aktar',
+  Görünüm: 'Görünüm',
+  Belge: 'Aktar',
+};
+export const gruplari = (dugme: string) => GRUPLAR.filter((g) => DUGME[g] === dugme);
+/** İş sırasıyla soldaki düğmeler; Görünüm sağda, yakınlaştırmanın yanında durur. */
+export const IS_SIRASI = [...new Set(GRUPLAR.map((g) => DUGME[g]))].filter((d) => d !== 'Görünüm');
+
+type Ozellik = {
+  ad: string;
+  gruplar: readonly Grup[];
+  araclar: Arac[];
+  /** Açık menünün adı; bardaki düğmeler bunu paylaşır. */
+  acik: string | null;
+  ac: (ad: string | null) => void;
+  /** Verilirse düğme yazı yerine simge olur. */
+  simge?: SimgeAdi;
+};
+
+/** Üst bardaki bir düğme ve hemen altında açılan menüsü. */
+export function AracMenusu({ ad, gruplar, araclar, acik, ac, simge }: Ozellik) {
   const { arac } = useBaglam();
+  const dugme = useRef<HTMLButtonElement>(null);
   const kutu = useRef<HTMLDivElement>(null);
+  const sondan = useRef(false);
+  const secili = acik === ad;
+  const bolumler = gruplar.map((g) => [g, araclar.filter((a) => a.grup === g)] as const).filter(([, l]) => l.length);
+  const ogeler = () => [...kutu.current!.querySelectorAll<HTMLElement>('[role=menuitem]')];
+  const kapat = () => {
+    ac(null);
+    dugme.current!.focus();
+  };
+
+  useLayoutEffect(() => {
+    if (!secili) return;
+    const d = dugme.current!.getBoundingClientRect();
+    const k = kutu.current!;
+    k.style.left = '0px';
+    k.style.top = `${d.bottom + 5}px`;
+    k.style.maxHeight = `${innerHeight - d.bottom - 13}px`;
+    k.style.left = `${Math.max(8, Math.min(d.left, innerWidth - k.offsetWidth - 8))}px`;
+    ogeler().at(sondan.current ? -1 : 0)?.focus();
+    sondan.current = false;
+  }, [secili]);
+
   useEffect(() => {
-    kutu.current?.querySelector('button')?.focus();
-  }, []);
+    if (!secili) return;
+    const disari = (e: PointerEvent) => {
+      const t = e.target as Element;
+      if (kutu.current!.contains(t) || t.closest('[data-menu]')) return;
+      ac(null);
+      // Belgenin üstüne boşa tıklamak yalnız menüyü kapatır, odak düğmede kalır.
+      if (t.matches('.arac-menusu-alani')) {
+        e.preventDefault();
+        dugme.current!.focus();
+      }
+    };
+    // Pencere daralınca düğme saklanabilir; menü sahipsiz kalmasın.
+    const boyut = () => ac(null);
+    addEventListener('pointerdown', disari, true);
+    addEventListener('resize', boyut);
+    return () => {
+      removeEventListener('pointerdown', disari, true);
+      removeEventListener('resize', boyut);
+    };
+  }, [secili, ac]);
+
+  const tus = (e: React.KeyboardEvent) => {
+    if (!secili) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      e.stopPropagation();
+      sondan.current = e.key === 'ArrowUp';
+      return ac(ad);
+    }
+    // Ctrl kısayolları çalışsın, menü yoldan çekilsin.
+    if (e.ctrlKey) return void (e.key !== 'Control' && kapat());
+    // Sayfa çevirme ve harf kısayolları menü açıkken çalışmasın.
+    e.stopPropagation();
+    const l = ogeler();
+    const i = l.indexOf(document.activeElement as HTMLElement);
+    const git = { ArrowDown: (i + 1) % l.length, ArrowUp: i <= 0 ? l.length - 1 : i - 1, Home: 0, End: l.length - 1 }[e.key];
+    if (git !== undefined) {
+      e.preventDefault();
+      l[git].focus();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const yan = [...document.querySelectorAll<HTMLElement>('header.ust [data-menu]')].filter((x) => x.getClientRects().length);
+      ac(yan[(yan.indexOf(dugme.current!) + (e.key === 'ArrowRight' ? 1 : -1) + yan.length) % yan.length].dataset.menu!);
+    } else if (e.key === 'Escape' || e.key === 'Tab') {
+      e.preventDefault();
+      kapat();
+    }
+  };
+
   return (
-    <div className="arac-menusu-alani" onPointerDown={(e) => e.target === e.currentTarget && kapat()}>
-      <div ref={kutu} className="arac-menusu" role="menu" aria-label="Araçlar" onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), kapat())}>
-        {GRUPLAR.map((g) => {
-          const l = araclar.filter((a) => a.grup === g);
-          return (
-            l.length > 0 && (
-              <section key={g}>
-                <h2>{g}</h2>
-                {l.map((a) => (
-                  <button key={a.id} role="menuitem" title={a.ne} onClick={() => (kapat(), arac(a.id))}>
-                    {a.ad}
-                    {a.tus && <kbd>{a.tus}</kbd>}
-                  </button>
-                ))}
-              </section>
-            )
-          );
-        })}
-      </div>
+    <div className="menu-kabi" onKeyDown={tus}>
+      <button
+        ref={dugme}
+        data-menu={ad}
+        className={simge ? 'ikon menu-oku' : 'menu-dugme'}
+        aria-haspopup="menu"
+        aria-expanded={secili}
+        aria-label={simge ? ad : undefined}
+        title={simge ? ad : undefined}
+        onClick={() => ac(secili ? null : ad)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && acik && !secili && ac(ad)}
+      >
+        {simge ? <Simge ad={simge} boy={14} /> : ad}
+      </button>
+      {secili && (
+        <>
+          <div className="arac-menusu-alani" />
+          <div ref={kutu} className={bolumler.length > 2 ? 'arac-menusu sutunlu' : 'arac-menusu'} role="menu" aria-label={ad}>
+            <div>
+              {bolumler.map(([g, l]) => (
+                <section key={g} role="group" aria-label={g}>
+                  {bolumler.length > 1 && <h2 aria-hidden>{g}</h2>}
+                  {l.map((a) => (
+                    <button
+                      key={a.id}
+                      role="menuitem"
+                      tabIndex={-1}
+                      title={a.ne}
+                      onClick={() => {
+                        kapat();
+                        arac(a.id);
+                      }}
+                    >
+                      {a.ad}
+                      {a.tus && <kbd>{a.tus}</kbd>}
+                    </button>
+                  ))}
+                </section>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

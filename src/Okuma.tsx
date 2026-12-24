@@ -11,7 +11,7 @@ import { LinkLayer } from '@embedpdf/react/link';
 import { useHistory } from '@embedpdf/react/history';
 import { sonlar, sonSil, sonYaz, type Dosya } from './dosya';
 import { AracCubugu, useCubuk } from './AracCubugu';
-import { AracMenusu } from './AracMenusu';
+import { AracMenusu, gruplari, IS_SIRASI } from './AracMenusu';
 import { Komutlar, type Komut } from './Komutlar';
 import { BaglamKabi, useBaglam, type Arac, type Baglam } from './modul';
 import { moduller } from './moduller';
@@ -135,7 +135,7 @@ function Okuma({ dosya, kaydedildi, kaydediyor, yaz, farkliYaz, sec, kapat, list
   const gecmis = useHistory();
   const [arama, setArama] = useState<string | null>(null);
   const [komut, setKomut] = useState(false);
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState<string | null>(null);
   const [gece, setGece] = useState(() => localStorage.getItem('pafta-gece') === '1');
   const cubuk = useCubuk();
   const geceDegis = () => {
@@ -187,6 +187,7 @@ function Okuma({ dosya, kaydedildi, kaydediyor, yaz, farkliYaz, sec, kapat, list
     { id: 'kapat', ad: 'Belgeyi kapat', tus: 'Ctrl W', grup: 'Belge', yap: kapat },
   ];
   liste.current = araclar;
+  const acilir = { araclar, acik: menu, ac: setMenu };
 
   const komutlar: Komut[] = [
     ...araclar.map((a) => ({ ad: a.ad, tus: a.tus, es: `${a.es ?? ''} ${a.grup}`, yap: () => b.arac(a.id) })),
@@ -226,15 +227,22 @@ function Okuma({ dosya, kaydedildi, kaydediyor, yaz, farkliYaz, sec, kapat, list
 
   return (
     <div className="okuma">
-      <header className="ust">
+      <header className="ust" data-arama={arama !== null || undefined}>
         {paneller.map((p) => (
           <button key={p.id} className="ikon" aria-pressed={b.acikPanel === p.id} onClick={() => b.panel(b.acikPanel === p.id ? null : p.id)} title={p.ad} aria-label={p.ad}>
             <Simge ad={p.simge} />
           </button>
         ))}
-        <button className="komut" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-          Araçlar
-        </button>
+        <span className="ayrac" />
+        <div className="menuler">
+          {IS_SIRASI.map((ad) => (
+            <AracMenusu key={ad} ad={ad} gruplar={gruplari(ad)} {...acilir} />
+          ))}
+        </div>
+        {/* Dar pencerede yukarıdaki düğmeler saklanır, hepsi bu tek menüde toplanır. */}
+        <div className="toplu">
+          <AracMenusu ad="Araçlar" gruplar={IS_SIRASI.flatMap(gruplari)} {...acilir} />
+        </div>
         {arama !== null && <Arama key={arama} ilk={arama} kapat={() => setArama(null)} />}
         <span className="bosluk" />
         <SayfaKutusu sayfa={currentPageIndex + 1} toplam={pageCount} git={git} />
@@ -249,6 +257,7 @@ function Okuma({ dosya, kaydedildi, kaydediyor, yaz, farkliYaz, sec, kapat, list
           <button className="ikon" onClick={() => sahne.fitWidth()} title="Genişliğe sığdır (Ctrl 0)" aria-label="Genişliğe sığdır">
             <Simge ad="sigdir" />
           </button>
+          <AracMenusu ad="Görünüm" gruplar={gruplari('Görünüm')} simge="asagi" {...acilir} />
         </div>
         <button className="ikon" aria-pressed={arama !== null} onClick={() => setArama(arama === null ? '' : null)} title="Ara (Ctrl F)" aria-label="Ara">
           <Simge ad="ara" />
@@ -296,7 +305,6 @@ function Okuma({ dosya, kaydedildi, kaydediyor, yaz, farkliYaz, sec, kapat, list
         <CubukDugmeleri />
       </AracCubugu>
 
-      {menu && <AracMenusu araclar={araclar} kapat={() => setMenu(false)} />}
       {komut && <Komutlar komutlar={komutlar} toplam={pageCount} git={git} ara={setArama} kapat={() => setKomut(false)} />}
     </div>
   );

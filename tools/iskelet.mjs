@@ -5,8 +5,8 @@ const bak = (ad, v, b) => { const ok = JSON.stringify(v) === JSON.stringify(b); 
 const tus = async (key, vk, modifiers = 0) => { for (const type of ['keyDown', 'keyUp']) await s.cmd('Input.dispatchKeyEvent', { type, key, windowsVirtualKeyCode: vk, modifiers, ...(key === 'Enter' ? { text: '\r' } : {}) }); await bekle(300); };
 try {
   await s.git('http://localhost:1427/?dosya=tablet.pdf'); await s.olana(SAYFA_CIZILDI); await bekle(800);
-  await s.dugme('Araçlar'); await bekle(300); await s.cek('menu.png');
-  bak('menü grupları', (await s.js(`[...document.querySelectorAll('.arac-menusu h2')].map(x=>x.innerText)`)).includes('Görünüm'), true);
+  await s.dugme('Görünüm'); await bekle(300); await s.cek('menu.png');
+  bak('menü grupları', (await s.js(`[...document.querySelectorAll('.arac-menusu [role=group]')].map(x=>x.getAttribute('aria-label'))`)).includes('Görünüm'), true);
   await tus('Escape', 27); bak('Escape menüyü kapatır', await s.js(`!document.querySelector('.arac-menusu')`), true);
   await tus('g', 71); await bekle(300); bak('G gece kâğıdı', await s.js(`getComputedStyle(document.querySelector('.kagit')).filter.startsWith('invert')`), true);
   await s.cek('gece.png'); await tus('g', 71); bak('G geri alır', await s.js(`getComputedStyle(document.querySelector('.kagit')).filter`), 'none');

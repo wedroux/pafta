@@ -7,10 +7,8 @@ d.save('kisitli-form.pdf',encryption=f.PDF_ENCRYPT_AES_256,owner_pw='sahip',user
 const s = await edge(); let hata = 0;
 try {
   await s.git('http://localhost:1427/?dosya=../out/kisitli-form.pdf'); await s.olana(SAYFA_CIZILDI); await bekle(500);
-  if (!(await s.js(`!!document.querySelector('.arac-menusu')`))) await s.dugme('Araçlar'); await bekle(200);
   for (const ad of ['Dosyayı küçült', 'Formu düz sayfaya çevir']) {
-    if (!(await s.js(`!!document.querySelector('.arac-menusu')`))) { await s.dugme('Araçlar'); await bekle(200); }
-    await s.js(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.firstChild.textContent===${JSON.stringify(ad)}).click()`); await bekle(400);
+    await s.arac(ad); await bekle(400);
     await s.js(`document.querySelector('.pencere .dolu')?.click()`); await bekle(1500);
     const m = await s.js(`(document.querySelector('.pencere .hata')?.innerText ?? '') + '|' + (document.querySelector('.bildirim')?.innerText ?? '') + '|' + document.querySelectorAll('.sekme').length`);
     const ok = /kısıtlanmış/.test(m) && m.endsWith('|1'); if (!ok) hata++; console.log(ok ? 'tamam' : 'HATA ', ad, m);

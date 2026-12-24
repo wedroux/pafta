@@ -81,7 +81,7 @@ x=pymupdf.open(d+${JSON.stringify(dosya)})
 if x.needs_pass: x.authenticate(${JSON.stringify(sifre)})
 print(json.dumps({"sira":[p.get_text().split("\\n")[0] if p.get_text().startswith("SAYFA") else "-" for p in x],"don":[p.rotation for p in x],"not":[i for i,p in enumerate(x) if list(p.annots())],"alan":[[i,w.field_value] for i,p in enumerate(x) for w in p.widgets()]}))`);
 const S = (...n) => n.map((i) => (i ? `SAYFA-${i}` : '-'));
-const menu = async (ad) => { await s.dugme('Araçlar'); await bekle(150); await s.dugme(ad); await bekle(400); };
+const menu = async (ad) => { await s.arac(ad); await bekle(400); };
 const yazAlana = async (t) => { await s.js(`document.querySelector('.pencere input').focus();document.querySelector('.pencere input').select()`); await s.cmd('Input.insertText', { text: t }); await bekle(150); };
 const cikti = async (on) => {
   const l = await s.js(`(globalThis.__cikti??[]).map(x=>[x.ad,${B64}(x.veri)])`);

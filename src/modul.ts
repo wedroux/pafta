@@ -30,7 +30,7 @@ export type Baglam = {
 export type Arac = {
   id: string;
   ad: string;
-  /** Araçlar menüsündeki tek satırlık açıklama. */
+  /** Menüde fareyle üstüne gelince çıkan tek satırlık açıklama. */
   ne?: string;
   /** Ctrl K'de bulunması için eş anlamlılar. */
   es?: string;

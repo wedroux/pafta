@@ -219,9 +219,7 @@ print(json.dumps(dict(
   bak('png boyutları', d.png, [[1240, 1754], [2479, 3508]]);
 
   // Menüdeki biçim adı pencereyi o biçimle açar.
-  await s.dugme('Araçlar');
-  await s.olana(`!!document.querySelector('.arac-menusu')`);
-  await s.js(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.innerText.startsWith('Markdown')).click()`);
+  await s.arac('Markdown (.md)');
   await s.olana(PENCERE);
   bak('menüden Markdown seçili gelir', await s.js(`document.querySelector('.pencere [aria-checked=true]').innerText`), 'Markdown');
   await s.cek('cikti-pencere.png');
@@ -256,8 +254,7 @@ print(json.dumps(dict(
   bak('iptal pencereyi kapatır, dosya yazmaz', await s.js(`[!!document.querySelector('.pencere'), __cikti.length]`), [false, 0]);
 
   const kucult = async (duzey) => {
-    await s.dugme('Araçlar'); await s.olana(`!!document.querySelector('.arac-menusu')`);
-    await s.js(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.innerText.startsWith('Dosyayı küçült')).click()`);
+    await s.arac('Dosyayı küçült');
     await s.olana(PENCERE); await s.dugme(duzey); await s.cek('cikti-kucult.png'); await s.dugme('Küçült'); await s.olana(BITTI); await bekle(300);
   };
   await ac('../out/cikti/resimli.pdf');

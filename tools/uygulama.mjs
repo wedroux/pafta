@@ -15,7 +15,7 @@ const bak = (ad, v, b = true) => { const ok = JSON.stringify(v) === JSON.stringi
 const py = (k, ...a) => execFileSync('python', ['-X', 'utf8', '-c', k, ...a], { encoding: 'utf8' }).trim();
 const tus = async (key, vk, modifiers = 0) => { for (const type of ['keyDown', 'keyUp']) await s.cmd('Input.dispatchKeyEvent', { type, key, windowsVirtualKeyCode: vk, modifiers, ...(key === 'Enter' ? { text: '\r' } : {}) }); await bekle(250); };
 const sec = (v) => s.js(`globalThis.__sec=${JSON.stringify(v)}`);
-const arac = async (ad) => { await s.dugme('Araçlar'); await bekle(250); await s.js(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.firstChild.textContent===${JSON.stringify(ad)}).click()`); await bekle(400); };
+const arac = async (ad) => { await s.arac(ad); await bekle(400); };
 const sekme = () => s.js(`document.querySelector('.sekme[data-secili=true]').innerText.trim()`);
 const bildirim = () => s.js(`document.querySelector('.bildirim')?.innerText ?? ''`);
 const kapandi = (ms = 20000) => s.olana(`!document.querySelector('.pencere')||document.querySelector('.pencere .hata')`, ms).then(() => bekle(400)).then(() => s.js(`document.querySelector('.pencere .hata')?.innerText ?? null`));
