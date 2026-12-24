@@ -1,0 +1,12 @@
+.karart-serit { grid-area: 2 / 2; align-self: start; justify-self: center; z-index: 3; margin-top: 12px; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; background: var(--yuzey); border: 1px solid var(--cizgi); box-shadow: var(--golge); white-space: nowrap; }
+.karart-serit strong { font: 400 15px var(--teknik); }
+.karart-onay { display: flex; gap: 8px; align-items: baseline; }
+.koruma-turler { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.koruma-turler label { display: flex; gap: 6px; align-items: center; }
+.koruma-ara { justify-self: start; }
+.koruma-bulgular { list-style: none; margin: 0; padding: 0; max-height: 30vh; overflow: auto; border: 1px solid var(--ince); }
+.koruma-bulgular li + li { border-top: 1px solid var(--ince); }
+.koruma-bulgular label { display: flex; gap: 8px; align-items: center; padding: 5px 10px; }
+.koruma-bulgular span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.koruma-bulgular small { color: var(--soluk); white-space: nowrap; }
+.karart-tarama { position: absolute; pointer-events: none; background: repeating-linear-gradient(45deg, #c93a2066 0 3px, #c93a201f 3px 7px); outline: 1.5px solid #c93a20; }

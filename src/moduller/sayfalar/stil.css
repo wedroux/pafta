@@ -1,0 +1,30 @@
+.panel[data-panel='sayfalar'] { width: 204px; padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.sf { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.sf-serit { position: relative; display: flex; justify-content: center; padding: 6px 4px 2px; }
+.sf-serit .ikon { width: 32px; height: 30px; }
+.sf-ekle { position: absolute; top: 100%; left: 8px; right: 8px; z-index: 3; display: grid; background: var(--yuzey); border: 1px solid var(--cizgi); box-shadow: var(--golge); }
+.sf-ekle button { padding: 8px 12px; outline-offset: -2px; }
+.sf-ekle button + button { border-top: 1px solid var(--ince); }
+.sf-ekle button:hover { background: var(--ince); }
+.panel .sf-neye { font: 13px var(--teknik); color: var(--soluk); text-align: center; padding: 2px 0 6px; border-bottom: 1px solid var(--ince); }
+.sf-liste { flex: 1; min-height: 0; overflow: auto; position: relative; user-select: none; touch-action: pan-y; }
+.sf-liste:focus-visible { outline-offset: -2px; }
+.sf-oge { position: absolute; left: 0; right: 0; display: grid; grid-template-rows: 1fr 20px; justify-items: center; align-items: center; padding: 4px 0; cursor: default; }
+.sf-oge:hover { background: var(--ince); }
+.sf-oge[aria-selected='true'] { background: color-mix(in srgb, var(--kalem) 16%, transparent); }
+.sf-kutu { pointer-events: none; }
+.sf-resim { outline: 1px solid var(--ince); }
+.sf-oge[aria-selected='true'] .sf-resim { outline: 2px solid var(--kalem); }
+.sf-oge > span { font: 13px var(--teknik); color: var(--soluk); font-variant-numeric: tabular-nums; min-width: 32px; text-align: center; }
+.sf-oge[aria-current='page'] > span { background: var(--kalem); color: var(--kalem-ustu); border-radius: 3px; }
+.sf-liste:focus-visible .sf-oge[data-imlec] { box-shadow: inset 0 0 0 1px var(--cizgi); }
+.sf-cizgi { position: absolute; left: 12px; right: 12px; height: 3px; background: var(--kalem); pointer-events: none; }
+
+.pencere .bl-liste { list-style: none; margin: 0; padding: 0; max-height: 40vh; overflow: auto; border: 1px solid var(--ince); border-radius: 6px; }
+.bl-liste li { display: flex; align-items: center; gap: 2px; padding: 2px 4px 2px 10px; }
+.bl-liste li + li { border-top: 1px solid var(--ince); }
+.bl-liste span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-liste .ikon { width: 28px; height: 28px; }
+.bl-liste .ikon:disabled { opacity: .3; }
+.pencere .bl-ekle { justify-self: start; }
+.bl-ozet { color: var(--soluk); font-size: 14px; overflow-wrap: anywhere; }

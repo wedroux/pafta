@@ -1,0 +1,8 @@
+node_modules
+dist
+test/pdf
+test/out
+src-tauri/target
+src-tauri/gen
+.claude
+.env*

@@ -1,0 +1,47 @@
+.sekil-balonu { position: fixed; z-index: 9; visibility: hidden; display: grid; min-width: 190px; padding: 4px; background: var(--yuzey); border: 1px solid var(--cizgi); box-shadow: var(--golge); }
+.sekil-balonu button { display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
+.sekil-balonu button span { flex: 1; }
+.sekil-balonu button:hover, .sekil-balonu button:focus-visible { background: var(--ince); }
+.sekil-balonu button[aria-checked='true'] { background: var(--kalem); color: var(--kalem-ustu); }
+.sekil-balonu kbd { font: 12px var(--teknik); opacity: .7; min-width: 1ch; }
+
+.balon.isaret-balonu, .balon.metin-balonu { width: max-content; }
+.isaret-balonu > span { display: flex; }
+.isaret-balonu > * + *, .isaret-balonu > span + button { border-left: 1px solid var(--cizgi); }
+.isaret-balonu span button + button { border-left: 0; }
+.isaret-balonu .renk { width: 32px; min-height: 36px; }
+.isaret-balonu .renk::before { box-shadow: 0 0 0 1px var(--soluk); }
+.isaret-balonu .kalinlik, .isaret-balonu .boy { width: 32px; padding: 0; justify-content: center; align-items: center; min-height: 36px; }
+.isaret-balonu .kalinlik i { width: 16px; background: currentColor; }
+.isaret-balonu .boy b { font-weight: 600; line-height: 1; }
+.isaret-balonu span button[aria-checked='true'] { box-shadow: inset 0 -3px var(--kalem); background: var(--ince); }
+.isaret-balonu span button:hover { background: var(--ince); color: inherit; }
+.isaret-balonu button[aria-pressed='true'] { background: var(--cizgi); color: var(--kagit); }
+.metin-balonu button { padding: 8px 10px; }
+
+.panel .suzgec { margin-bottom: 8px; font-size: 13px; }
+.panel .suzgec button { padding: 4px 2px; }
+.isaret-listesi { list-style: none; margin: 0; padding: 0; }
+.panel .isaret-listesi .satir { align-items: center; content-visibility: auto; contain-intrinsic-size: auto 31px; }
+.panel .isaret-listesi .satir[aria-current='true'] { background: var(--ince); }
+.panel .isaret-listesi .satir > button:first-child { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; padding: 5px 4px; }
+.isaret-listesi button > span:first-child { display: flex; flex: none; color: var(--soluk); }
+.isaret-listesi button > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.isaret-listesi em { font-style: normal; color: var(--soluk); }
+.isaret-listesi small { font: 12px var(--teknik); color: var(--soluk); font-variant-numeric: tabular-nums; }
+aside.panel .isaret-listesi .satir > button.satir-sil, aside.panel .satir > button.satir-is { flex: none; display: grid; place-items: center; width: 24px; height: 26px; padding: 0; border-radius: 4px; color: var(--soluk); opacity: 0; }
+.panel .satir:hover > :is(.satir-sil, .satir-is), .panel .satir > :is(.satir-sil, .satir-is):focus-visible { opacity: 1; }
+.panel .satir > :is(.satir-sil, .satir-is):hover { color: var(--kalem); }
+
+.yerimi-ekle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; margin-bottom: 8px; border: 1px solid var(--ince); border-radius: 6px; }
+.yerimi-ekle:hover { border-color: var(--cizgi); }
+.yerimi-ekle kbd { margin-left: auto; font: 12px var(--teknik); color: var(--soluk); }
+.panel .satir > button.baslik { flex: 1; min-width: 0; padding: 5px 4px; overflow-wrap: anywhere; }
+.panel .satir > input { flex: 1; min-width: 0; font: inherit; color: inherit; padding: 4px; border: 1px solid var(--kalem); border-radius: 4px; background: var(--yuzey); outline: 0; }
+
+.renk-sec { display: flex; gap: 8px; }
+.renk-sec button { width: 34px; height: 30px; display: grid; place-content: center; border: 1px solid var(--ince); border-radius: 6px; }
+.renk-sec button::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--r); }
+.renk-sec button[aria-checked='true'] { border-color: var(--cizgi); box-shadow: inset 0 -3px var(--kalem); }
+/* Motor düzenleyicide taşanı gizler; ilk satırda İ ve Ğ'nin üstü, uzun yazıda son satırlar kesilir. */
+.sahne [contenteditable] { overflow: visible !important; }

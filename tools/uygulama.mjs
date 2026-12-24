@@ -1,0 +1,61 @@
+// Gerçek uygulamada yeni özellikler: yalnız Windows'un dosya ve yazdırma pencereleri taklit edilir, diske yazma gerçektir.
+import { spawn, execFileSync } from 'node:child_process';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { baglan, bekle, CIKTI, SAYFA_CIZILDI } from './cdp.mjs';
+const kok = new URL('../', import.meta.url), yol = (u) => fileURLToPath(new URL(u, kok));
+const D = join(fileURLToPath(CIKTI), 'uygulama ğş'); rmSync(D, { recursive: true, force: true }); mkdirSync(D);
+for (const f of ['tablet.pdf', 'form.pdf']) copyFileSync(yol('test/pdf/' + f), join(D, f));
+copyFileSync(yol('test/out/cikti/ornek.pdf'), join(D, 'ornek.pdf'));
+const port = 9778;
+const p = spawn(yol('src-tauri/target/release/pafta.exe'), [join(D, 'ornek.pdf')], { stdio: 'ignore', env: { ...process.env, PAFTA_TEST_KIMLIK: 'app.pafta.test', WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection` } });
+const s = await baglan(port); let hata = 0;
+const bak = (ad, v, b = true) => { const ok = JSON.stringify(v) === JSON.stringify(b); if (!ok) hata++; console.log(ok ? 'tamam' : 'HATA ', ad, ok ? '' : `beklenen ${JSON.stringify(b)}, gelen ${JSON.stringify(v)}`); };
+const py = (k, ...a) => execFileSync('python', ['-X', 'utf8', '-c', k, ...a], { encoding: 'utf8' }).trim();
+const tus = async (key, vk, modifiers = 0) => { for (const type of ['keyDown', 'keyUp']) await s.cmd('Input.dispatchKeyEvent', { type, key, windowsVirtualKeyCode: vk, modifiers, ...(key === 'Enter' ? { text: '\r' } : {}) }); await bekle(250); };
+const sec = (v) => s.js(`globalThis.__sec=${JSON.stringify(v)}`);
+const arac = async (ad) => { await s.dugme('Araçlar'); await bekle(250); await s.js(`[...document.querySelectorAll('.arac-menusu button')].find(b=>b.firstChild.textContent===${JSON.stringify(ad)}).click()`); await bekle(400); };
+const sekme = () => s.js(`document.querySelector('.sekme[data-secili=true]').innerText.trim()`);
+const bildirim = () => s.js(`document.querySelector('.bildirim')?.innerText ?? ''`);
+const kapandi = (ms = 20000) => s.olana(`!document.querySelector('.pencere')||document.querySelector('.pencere .hata')`, ms).then(() => bekle(400)).then(() => s.js(`document.querySelector('.pencere .hata')?.innerText ?? null`));
+const onayla = () => s.js(`document.querySelector('.pencere .dolu').click()`);
+const acil = async (ad) => { await sec(join(D, ad)); await tus('o', 79, 2); await s.olana(`document.querySelector('.sekme[data-secili=true]')?.innerText.trim()===${JSON.stringify(ad.replace('.pdf', ''))}`); await s.olana(SAYFA_CIZILDI); await bekle(700); };
+const farkli = async (ad) => { await sec(join(D, ad)); await tus('S', 83, 10); await s.olana(`document.querySelector('.bildirim')?.innerText==='Kaydedildi'`); await bekle(300); };
+try {
+  await s.cmd('Page.addScriptToEvaluateOnNewDocument', { source: `window.print=function(){top.__basilan=(top.__basilan??0)+1}` });
+  await s.olana(SAYFA_CIZILDI);
+  // Windows'un dosya pencereleri: istek uygulamaya ulaşmadan yanıtlanır.
+  await s.js(`(()=>{const f=window.fetch;window.fetch=(u,...k)=>decodeURIComponent(String(u?.url??u)).includes('plugin:dialog')?Promise.resolve(new Response(JSON.stringify(globalThis.__sec??null),{headers:{'Tauri-Response':'ok','Content-Type':'application/json'}})):f(u,...k)})()`);
+  await sec('taklit');
+  // Olmayan bir komutla denenir: yakalanmıyorsa gerçek pencere açılmadan durulur.
+  const taklit = await s.js(`window.__TAURI_INTERNALS__.invoke('plugin:dialog|deneme').catch(e=>'yakalanmadı: '+e)`);
+  if (taklit !== 'taklit') throw new Error(taklit);
+  await acil('ornek.pdf');
+  // Dışa aktarma
+  await sec(join(D, 'ornek.docx')); await tus('e', 69, 2); await onayla(); bak('Word', [await kapandi(), existsSync(join(D, 'ornek.docx'))], [null, true]);
+  bak('Word içeriği', py(`import docx,sys;d=docx.Document(sys.argv[1]);print(d.paragraphs[0].style.name,'|',d.paragraphs[0].text,'|',len(d.tables))`, join(D, 'ornek.docx')), 'Heading 1 | Isı Transferi ve Akışkanlar | 2');
+  for (const beklenen of ['ornek', 'ornek (2)']) { await sec(D); await arac('Markdown (.md)'); await onayla(); bak('Markdown klasörü ' + beklenen, [await kapandi(), readdirSync(join(D, beklenen)).sort()], [null, ['ornek-resim-1.' + (existsSync(join(D, beklenen, 'ornek-resim-1.jpg')) ? 'jpg' : 'png'), 'ornek.md']]); }
+  // Yazdırma (gizli çerçeve CSP'den geçiyor mu)
+  await tus('p', 80, 2); await onayla(); const yh = await kapandi(); await bekle(1300); bak('yazdırma', [yh, await s.js('window.__basilan')], [null, 1]);
+  // Sayfa numarası: gömülü yazı, önizleme, yeni belge, farklı kaydet
+  await arac('Sayfa numarası ekle'); await bekle(1500); await s.cek('app-numara.png'); bak('önizleme çizildi', await s.js(`document.querySelector('.duzen-onizleme canvas').width>100`)); await onayla(); bak('numara', await kapandi(), null);
+  await s.olana(SAYFA_CIZILDI); await bekle(500); await farkli('numarali.pdf');
+  bak('numaralı dosya diskte', py(`import pymupdf,sys;d=pymupdf.open(sys.argv[1]);print(len(d),[p.get_text().strip().split(chr(10))[-1] for p in d])`, join(D, 'numarali.pdf')), "3 ['1', '2', '3']");
+  // Parola
+  await arac('Parola koy'); for (const i of [0, 1]) { await s.js(`document.querySelectorAll('.pencere input')[${i}].focus()`); await s.cmd('Input.insertText', { text: 'dene-12' }); } await bekle(100); await onayla(); bak('parola', await kapandi(), null);
+  await s.olana(SAYFA_CIZILDI); await bekle(500); await farkli('kilitli.pdf');
+  bak('parolalı dosya diskte', py(`import pymupdf,sys;d=pymupdf.open(sys.argv[1]);n=d.needs_pass;print(bool(n),bool(d.authenticate('dene-12')),len(d))`, join(D, 'kilitli.pdf')), 'True True 3');
+  // Karartma
+  await acil('ornek.pdf'); await arac('Kişisel bilgiyi bul'); await s.js(`document.querySelector('.pencere input[type=text]').focus()`); await s.cmd('Input.insertText', { text: 'Alüminyum' }); await s.dugme('Belgede ara'); await s.olana(`!!document.querySelector('.koruma-bulgular')`); await s.dugme('1 bulguyu işaretle'); await bekle(600);
+  await s.dugme('Uygula'); await s.olana(`!!document.querySelector('.pencere .dolu:not(:disabled)')`); await onayla(); bak('karartma', await kapandi(40000), null); await s.olana(SAYFA_CIZILDI); await bekle(500); await farkli('karartilmis.pdf');
+  bak('sözcük gitti', py(`import pymupdf,sys;d=pymupdf.open(sys.argv[1]);t=''.join(p.get_text() for p in d);print('Alüminyum' in t,'Çelik' in t)`, join(D, 'karartilmis.pdf')), 'False True');
+  // Birleştirme: iki dosya gerçek okuma komutuyla
+  await s.dugme('Açılış'); await bekle(400); await sec([join(D, 'tablet.pdf'), join(D, 'form.pdf')]); await s.js(`[...document.querySelectorAll('.isler button')].find(b=>b.querySelector('strong').innerText==='Birleştir').click()`); await s.olana(`document.querySelectorAll('.bl-liste li').length===2`); await onayla(); bak('birleştirme', await kapandi(), null); await s.olana(SAYFA_CIZILDI); await bekle(500);
+  bak('birleşen sekme', await sekme(), 'tablet birleşik'); await farkli('birlesik.pdf'); bak('birleşen dosya diskte', py(`import pymupdf,sys;d=pymupdf.open(sys.argv[1]);print(len(d))`, join(D, 'birlesik.pdf')), String(3 + +py(`import pymupdf,sys;print(len(pymupdf.open(sys.argv[1])))`, join(D, 'form.pdf'))));
+  // İmza, işaretler, gece
+  await acil('form.pdf'); await tus('g', 71); await s.dugme('İşaretler'); await bekle(600); await s.cek('app-gece.png'); await tus('g', 71);
+  await s.dugme('Sayfalar'); await bekle(900); await s.cek('app-sayfalar.png'); await tus('i', 73); await bekle(500); await s.cek('app-imza.png'); bak('İ imza penceresi', await s.js(`document.querySelector('.pencere strong')?.innerText`), 'İmzala');
+} catch (e) { hata++; console.log('HATA ', e.message, '| bildirim:', await bildirim().catch(() => '')); await s.cek('app-hata.png').catch(() => {}); }
+console.log('konsol:', s.hatalar, hata ? `${hata} HATA` : 'HEPSİ TAMAM');
+await s.cmd('Browser.close').catch(() => {}); await bekle(300); p.kill(); process.exit(hata ? 1 : 0);

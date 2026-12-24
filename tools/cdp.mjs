@@ -1,0 +1,72 @@
+// Ekransız Edge'i ya da açık Pafta penceresini (port) süren küçük yardımcı.
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+export const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+export const CIKTI = new URL('../test/out/', import.meta.url);
+mkdirSync(CIKTI, { recursive: true });
+
+export async function edge({ koyu = false, en = 1280, boy = 860 } = {}) {
+  const port = 9400 + Math.floor(Math.random() * 400);
+  const p = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', [
+    '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'pafta-'))}`,
+    `--window-size=${en},${boy}`, '--no-first-run', 'about:blank',
+  ], { stdio: 'ignore' });
+  const s = await baglan(port);
+  await s.cmd('Emulation.setDeviceMetricsOverride', { width: en, height: boy, deviceScaleFactor: 1, mobile: false });
+  await s.cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: koyu ? 'dark' : 'light' }] });
+  s.kapat = async () => { await s.cmd('Browser.close').catch(() => {}); p.kill(); };
+  return s;
+}
+
+export async function baglan(port) {
+  let hedef;
+  for (let i = 0; i < 100 && !hedef; i++) {
+    hedef = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((x) => x.type === 'page')).catch(() => null);
+    if (!hedef) await bekle(150);
+  }
+  if (!hedef) throw new Error('Tarayıcıya bağlanılamadı');
+  const ws = new WebSocket(hedef.webSocketDebuggerUrl);
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  let n = 0; const bekleyen = new Map(); const hatalar = []; const dinle = {};
+  ws.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.id) { const b = bekleyen.get(d.id); bekleyen.delete(d.id); d.error ? b[1](new Error(d.error.message)) : b[0](d.result); }
+    dinle[d.method]?.(d.params);
+    if (d.method === 'Runtime.exceptionThrown') hatalar.push(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text);
+    if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') hatalar.push(d.params.args.map((a) => a.value ?? a.description).join(' '));
+  };
+  const cmd = (method, params = {}) => new Promise((r, j) => { bekleyen.set(++n, [r, j]); ws.send(JSON.stringify({ id: n, method, params })); });
+  await cmd('Runtime.enable'); await cmd('Page.enable');
+  const js = async (kod) => {
+    const r = await cmd('Runtime.evaluate', { expression: kod, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? 'js hatası');
+    return r.result.value;
+  };
+  const olana = async (kod, ms = 20000) => {
+    const t = Date.now();
+    while (Date.now() - t < ms) { const v = await js(kod).catch(() => null); if (v) return v; await bekle(30); }
+    throw new Error('Zaman aşımı: ' + kod);
+  };
+  const fare = (type, x, y, o = {}) => cmd('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, ...o });
+  const surukle = async (yol) => {
+    await cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: yol[0][0], y: yol[0][1] });
+    await fare('mousePressed', ...yol[0]);
+    for (const q of yol.slice(1)) { await fare('mouseMoved', ...q); await bekle(8); }
+    await fare('mouseReleased', ...yol.at(-1));
+  };
+  const tikla = async (x, y) => { await fare('mousePressed', x, y); await fare('mouseReleased', x, y); };
+  const dugme = async (yazi) => {
+    const k = await js(`(()=>{const b=[...document.querySelectorAll('button')].find(b=>!b.disabled&&(b.getAttribute('aria-label')===${JSON.stringify(yazi)}||b.innerText.trim()===${JSON.stringify(yazi)}));if(!b)return null;const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()`);
+    if (!k) throw new Error('Düğme yok: ' + yazi);
+    await tikla(...k);
+  };
+  const cek = async (ad) => writeFileSync(new URL(ad, CIKTI), Buffer.from((await cmd('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+  const git = async (url) => { await cmd('Page.navigate', { url: url.replace(':1427', `:${process.env.PAFTA_PORT ?? 1427}`) }); await bekle(200); };
+  return { cmd, js, olana, surukle, tikla, dugme, cek, git, hatalar, dinle };
+}
+
+/** İlk gerçek sayfa resmi ekrana gelene kadar bekler. */
+export const SAYFA_CIZILDI = `(()=>{const c=[...document.querySelectorAll('.sahne img, .sahne canvas')].find(x=>x.getBoundingClientRect().width>200&&(x.tagName==='CANVAS'||x.complete&&x.naturalWidth));return c?performance.now():0})()`;

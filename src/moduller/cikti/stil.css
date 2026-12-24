@@ -1,0 +1,7 @@
+.pencere.cikti fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 16px; min-width: 0; }
+.pencere.cikti fieldset:disabled { opacity: .55; }
+.pencere.cikti .onay { display: flex; align-items: center; gap: 8px; }
+.pencere.cikti .onay input { accent-color: var(--kalem); margin: 0; }
+.pencere.cikti .not { font-size: 14px; color: var(--soluk); margin-top: -8px; }
+.pencere.cikti footer { align-items: center; }
+.pencere.cikti footer span { margin-right: auto; font: 14px var(--teknik); color: var(--soluk); font-variant-numeric: tabular-nums; }
