@@ -1,0 +1,145 @@
+# Pafta
+
+Windows için sade bir PDF uygulaması. Okuma, işaretleme, imzalama, sayfa düzenleme ve dışa aktarma bilgisayarda yapılır; dosyalar hiçbir yere yüklenmez. Arayüz Türkçedir.
+
+Kişisel kullanım için yazıldı. Tauri 2 (Rust), React 19, Vite ve TypeScript kullanır; PDF motoru EmbedPDF'tir (PDFium, WebAssembly).
+
+## Neler yapar
+
+**Okuma**
+- Belgeleri sekmelerde açar; son açılanları ve kalınan sayfayı hatırlar.
+- Belgede arama, yakınlaştırma, gece kâğıdı (dosya değişmez), açık ve koyu tema.
+- Parolalı belgeleri açar. İşaretli ya da işaretsiz yazdırır.
+
+**İşaretleme**
+- Vurgu, alt çizgi, üst çizgi, dalgalı çizgi, not, kalem, metin kutusu, ok, çizgi, kutu, daire.
+- Bir sözcüğü belgenin her yerinde vurgulama.
+- İşaretlerin listesi; içindekiler ve yer imi ekleme, adlandırma, silme.
+- İşaretleri sayfaya gömülü yeni bir kopya.
+
+**İmza ve form**
+- İmzayı çizerek, yazarak ya da fotoğraftan alarak koyma. En çok üç imza bu bilgisayarda saklanır.
+- Damga (hazır ya da kendi yazın), sayfaya PNG veya JPG ekleme.
+- Form doldurma, formu temizleme, formu düz sayfaya çevirme.
+
+**Sayfalar**
+- Küçük resimlerden sürükleyerek sıralama; döndürme, çoğaltma, silme, boş sayfa ya da dosyadan sayfa ekleme.
+- Sayfa ayıklama, belgeyi bölme, PDF ve fotoğrafları tek dosyada birleştirme.
+
+**Sayfa düzeni**
+- Sayfa numarası, üst ve alt bilgi, yazı ya da resim filigranı.
+- Kırpma (elle ya da boş kenarları bularak).
+- Bir A4 yaprağa 2, 4, 6 ya da 9 sayfa.
+
+**Koruma**
+- Karartma: seçilen yerin altındaki metni kalıcı olarak siler; belge bilgisi, ekli dosyalar ve gizli üst veriler de silinir. Sonuç yeni belge olarak açılır.
+- Kişisel bilgi arama: T.C. kimlik no, telefon, e-posta, IBAN (TR), kart numarası ve yazdığın bir sözcük.
+- Parola koyma (AES-256) ve kaldırma.
+
+**Dışa aktarma**
+- Word (.docx), Markdown, düz metin, Excel (.xlsx), CSV, PNG (150 ya da 300 dpi); sayfa aralığı seçilebilir. Excel ve CSV yalnız tabloları alır.
+- Dosya küçültme (üç düzey).
+
+**Kayıt**
+- Var olan bir PDF'in üstüne yazmadan önce yedeğini alır: dosyanın ilk hâli ve son dört kayıt, `%LOCALAPPDATA%\app.pafta.desktop\yedek` altında. Yedekler eski dosyanın kopyasıdır ve diskte kalır.
+- Dosya açıldıktan sonra başka bir program değiştirdiyse üstüne yazmaz, yanına kopya bırakır.
+
+## Kurulum ve derleme
+
+Hazır kurulum dosyası yok; kaynaktan derlenir.
+
+Gerekenler:
+
+- Windows 10 veya 11 ve WebView2 (Windows 11'de hazır gelir)
+- [Node.js](https://nodejs.org/) 22.12 veya üstü
+- [Rust](https://rustup.rs/) 1.94 veya üstü, MSVC araç takımıyla (Visual Studio C++ Build Tools)
+
+```powershell
+npm ci
+```
+
+Geliştirme penceresi:
+
+```powershell
+npx tauri dev
+```
+
+Kurulum dosyası derlemek:
+
+```powershell
+npx tauri build
+```
+
+Uygulama `src-tauri\target\release\pafta.exe`, kurulum dosyası `src-tauri\target\release\bundle\nsis\` altında oluşur. Kurulum yalnız geçerli kullanıcı içindir ve Pafta'yı PDF dosyalarıyla ilişkilendirir.
+
+## Testler
+
+Arayüz testleri `tools/` altındadır. Gerçek Microsoft Edge'i (varsayılan kurulum yolunda) ve sonuçları denetlemek için Python'u kullanır.
+
+```powershell
+pip install pymupdf pypdf pillow numpy reportlab python-docx openpyxl
+```
+
+Önce örnek PDF'leri üretin (`test/pdf/`; Windows'taki Arial ve Cambria yazı tiplerini kullanır):
+
+```powershell
+python tools/test_pdf.py
+```
+
+Tarayıcıda çalışan testler için geliştirme sunucusu ayrı bir terminalde açık olmalı:
+
+```powershell
+npm run dev
+```
+
+Sonra istenen test tek tek çalıştırılır, örneğin:
+
+```powershell
+node tools/sayfalar.mjs
+```
+
+Gerçek uygulamayı süren testler (`isaret.mjs`, `uygulama.mjs`, `bellek.mjs`, `bellek2.mjs`) önce `npx tauri build` ister. `uygulama.mjs` ayrıca `cikti.mjs`'nin, `dogrula.py` ve `edge_ac.mjs` ise `isaret.mjs`'nin ürettiği dosyaları okur.
+
+Kayıt kodunun Rust testleri (önce arayüz derlenmiş olmalı):
+
+```powershell
+npm run build
+```
+
+```powershell
+cargo test --manifest-path src-tauri/Cargo.toml
+```
+
+## Bilinen sınırlar
+
+- Dışa aktarmada formüller düz karakter olarak çıkar.
+- Dışa aktarmada birleştirilmiş tablo hücreleri kaybolur.
+- Taranmış sayfalardaki yazı alınamaz; OCR yoktur.
+- Birleştirmede içindekiler yalnız ilk PDF'ten gelir.
+- Kırpma içeriği silmez, gizler. Gizli bilgi için karartma kullanın.
+- Kişisel bilgi araması resimdeki yazıyı görmez; alışılmadık yazımları da kaçırabilir.
+- İşaretler sayfaya gömülünce not metinleri kaybolur.
+- Yalnız üretilmiş örnek dosyalarla sınandı; Adobe Acrobat'ta denenmedi.
+
+## Üçüncü taraf lisansları
+
+Doğrudan bağımlılıklar (lisanslar paketlerin kendi bildirimidir):
+
+| Bileşen | Lisans |
+| --- | --- |
+| `@embedpdf/core`, `core-geometry`, `engine`, `engine-core`, `react` | Apache-2.0 |
+| `@cantoo/pdf-lib`, `@pdf-lib/fontkit` | MIT |
+| `docx`, `fflate`, `react`, `react-dom` | MIT |
+| `@tauri-apps/api` | Apache-2.0 veya MIT |
+| `tauri`, `tauri-plugin-dialog`, `tauri-plugin-single-instance` | Apache-2.0 veya MIT |
+| `serde`, `serde_json` | MIT veya Apache-2.0 |
+| Liberation Sans yazı tipi (`public/yazi/`) | GPL v2, yazı tipi gömme istisnasıyla ([metin](public/yazi/LICENSE_LIBERATION)) |
+
+- EmbedPDF'in WebAssembly motoru [PDFium](https://pdfium.googlesource.com/pdfium/)'dan türetilmiştir (paketin `NOTICE.md` dosyası).
+- Dolaylı bağımlılıkların çoğu MIT veya Apache-2.0'dır. npm tarafında ayrıca BSD-3-Clause, 0BSD ve Zlib; Rust tarafında ayrıca MPL-2.0, Unicode-3.0, BSD-3-Clause ve Zlib lisanslı paketler vardır.
+
+Pafta'nın kendi kodu için henüz bir lisans seçilmedi.
+
+## English summary
+
+Pafta is a simple, local-only PDF app for Windows with a Turkish interface, built with Tauri 2, React and EmbedPDF (PDFium). It reads and annotates PDFs, fills and signs forms, reorders, merges and splits pages, redacts, sets passwords and exports to Word, Markdown, text, Excel, CSV and PNG. There is no prebuilt installer: run `npm ci`, then `npx tauri build` (Node 22.12+, Rust 1.94+, WebView2). No license has been chosen for this project yet.
