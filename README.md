@@ -17,6 +17,10 @@ Kişisel kullanım için yazıldı. Tauri 2 (Rust), React 19, Vite ve TypeScript
 - İşaretlerin listesi; içindekiler ve yer imi ekleme, adlandırma, silme.
 - İşaretleri sayfaya gömülü yeni bir kopya.
 
+**Çalışma**
+- Çözüm perdesi: sayfayı örter, her basışta bir satır (ya da paragraf) açar. Taranmış ve elle yazılmış sayfalarda, iki sütunda ve eğik taramada da çalışır.
+- Takıldığın yeri işaretleme, sonra yalnız o yerleri sırayla yeniden çözme.
+
 **Yazıyı düzeltme**
 - PDF'in kendi yazısını yerinde değiştirme: satıra tıkla, yeni hâlini yaz, sonucu sayfada gör. Yazı tipi, boyu, rengi ve hizası korunur; sonuç yeni belge olarak açılır.
 - Yazı tipinde olmayan harfler Windows'taki aynı ya da en yakın yazı tipiyle tamamlanır.
@@ -132,6 +136,8 @@ cargo test --manifest-path src-tauri/Cargo.toml
 - Taranmış yazı, üst üste basılmış yazı ve sağdan sola yazılar düzeltilemez.
 - Yazıyı düzeltmek belge bilgisini, içindekileri ve ekli dosyaları temizlemez. Gizli bilgi için karartma kullanın.
 - Taranmış sayfalardaki yazı alınamaz; OCR yoktur.
+- Çözüm perdesi üç ve daha çok sütunu ayırmaz; büyük şekilleri eşit parçalarla açar.
+- Takıldığın yerler PDF'e yazılmaz; bu bilgisayarda, dosyanın yoluyla saklanır. Dosya taşınırsa ya da adı değişirse görünmez.
 - Birleştirmede içindekiler yalnız ilk PDF'ten gelir.
 - Kırpma içeriği silmez, gizler. Gizli bilgi için karartma kullanın.
 - Kişisel bilgi araması resimdeki yazıyı görmez; alışılmadık yazımları da kaçırabilir.
@@ -159,4 +165,4 @@ Pafta'nın kendi kodu [MIT lisansı](LICENSE) altındadır. Yukarıdaki üçünc
 
 ## English summary
 
-Pafta is a simple, local-only PDF app for Windows with a Turkish interface, built with Tauri 2, React and EmbedPDF (PDFium). It reads and annotates PDFs, fills and signs forms, reorders, merges and splits pages, redacts, sets passwords and exports to Word, Markdown, text, Excel, CSV and PNG. There is no prebuilt installer: run `npm ci`, then `npx tauri build` (Node 22.12+, Rust 1.94+, WebView2). Pafta's own code is MIT licensed; third-party components keep their own licenses.
+Pafta is a simple, local-only PDF app for Windows with a Turkish interface, built with Tauri 2, React and EmbedPDF (PDFium). It reads and annotates PDFs, fills and signs forms, reveals worked solutions line by line for self-testing, reorders, merges and splits pages, redacts, sets passwords and exports to Word, Markdown, text, Excel, CSV and PNG. There is no prebuilt installer: run `npm ci`, then `npx tauri build` (Node 22.12+, Rust 1.94+, WebView2). Pafta's own code is MIT licensed; third-party components keep their own licenses.

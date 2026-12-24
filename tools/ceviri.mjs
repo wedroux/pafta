@@ -22,4 +22,5 @@ try {
   for (const model of ['claude-haiku-5-5', 'claude-opus-5-6']) { await sec(0, 'Almanca'); await sec(1, model); await s.dugme('Bu sayfayı çevir'); await s.olana(`document.querySelector('.ceviri-is').innerText==='Durdur'`); await s.olana(`document.querySelector('.ceviri-is').innerText!=='Durdur'`, 90000); [m, h] = await bitti(); bak(model, !h && /Streckgrenze|Zug/.test(m), m.slice(0, 70).replace(/\n/g, ' ')); }
   await sec(0, 'Fransızca'); await s.dugme('Bu sayfayı çevir'); await s.olana(`document.querySelector('.ceviri-is').innerText==='Durdur'`); await bekle(1200); const once = claude(); await s.dugme('Durdur'); await bekle(700); bak('Durdur Claude sürecini kapatır', once === 1 && claude() === 0, `${once} → ${claude()}`);
 } catch (e) { hata++; console.log('HATA ', e.message); await s.cek('ceviri-hata.png').catch(() => {}); }
+await s.js(`localStorage.removeItem('pafta-ceviri')`).catch(() => {}); // Seçilen dil hatırlanır; sonraki koşu Türkçe başlasın.
 console.log('konsol:', s.hatalar, hata ? `${hata} HATA` : 'HEPSİ TAMAM'); await s.cmd('Browser.close').catch(() => {}); await bekle(300); p.kill(); process.exit(hata ? 1 : 0);

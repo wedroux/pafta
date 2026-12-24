@@ -1,0 +1,14 @@
+/* Örtü, çizim masasının kâğıdıdır: altını hiç göstermez. */
+.cozum { position: absolute; left: 50%; top: 50%; overflow: clip; overflow-clip-margin: 1px; pointer-events: none; z-index: 2; }
+.cozum-ortu { position: absolute; inset: 0; outline: 2px solid var(--yuzey); pointer-events: auto; cursor: pointer;
+  background:
+    repeating-linear-gradient(90deg, var(--cm) 0 1px, #0000 1px 100px), repeating-linear-gradient(var(--cm) 0 1px, #0000 1px 100px),
+    repeating-linear-gradient(90deg, var(--mm) 0 1px, #0000 1px 10px), repeating-linear-gradient(var(--mm) 0 1px, #0000 1px 10px), var(--yuzey); }
+/* Gece kâğıdında örtü de koyudur; renkler koyu temanınkiler. */
+.gece .cozum-ortu { --yuzey: #1f2b28; --mm: #7fc4b00b; --cm: #7fc4b01c; }
+.cozum-kenar { position: absolute; height: 2px; background: var(--kalem); transform-origin: 0 0; pointer-events: auto; cursor: ns-resize; touch-action: none; }
+.cozum-kenar::before { content: ''; position: absolute; inset: -5px 0 -14px; }
+.cozum-kenar::after { content: ''; position: absolute; left: 50%; top: 2px; translate: -50%; width: 56px; height: 12px; background:
+    linear-gradient(var(--kalem-ustu) 0 0) 50% 3px / 20px 1.5px no-repeat, linear-gradient(var(--kalem-ustu) 0 0) 50% 7px / 20px 1.5px no-repeat, var(--kalem); border-radius: 0 0 4px 4px; }
+.cozum-takilan { position: absolute; height: 0; transform-origin: 0 0; }
+.cozum-takilan::before { content: ''; position: absolute; left: 0; top: -11px; border: solid #0000; border-width: 7px 0 7px 13px; border-left-color: var(--kalem); }

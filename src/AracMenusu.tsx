@@ -8,6 +8,7 @@ const DUGME: Record<Grup, string> = {
   İşaretle: 'İşaretle',
   Ölç: 'Ölç',
   Çevir: 'İşaretle',
+  Çalış: 'İşaretle',
   'İmzala ve doldur': 'İmzala',
   'Sayfa düzeni': 'Düzen',
   Koru: 'Koru',
@@ -124,7 +125,7 @@ export function AracMenusu({ ad, gruplar, araclar, acik, ac, simge }: Ozellik) {
       {secili && (
         <>
           <div className="arac-menusu-alani" />
-          <div ref={kutu} className={bolumler.length > 2 ? 'arac-menusu sutunlu' : 'arac-menusu'} role="menu" aria-label={ad}>
+          <div ref={kutu} className={bolumler.length > 3 ? 'arac-menusu sutunlu' : 'arac-menusu'} role="menu" aria-label={ad}>
             <div>
               {bolumler.map(([g, l]) => (
                 <section key={g} role="group" aria-label={g}>

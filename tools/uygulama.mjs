@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { baglan, bekle, CIKTI, SAYFA_CIZILDI } from './cdp.mjs';
 const kok = new URL('../', import.meta.url), yol = (u) => fileURLToPath(new URL(u, kok));
 const D = join(fileURLToPath(CIKTI), 'uygulama ğş'); rmSync(D, { recursive: true, force: true }); mkdirSync(D);
-for (const f of ['tablet.pdf', 'form.pdf', 'yazilar.pdf']) copyFileSync(yol('test/pdf/' + f), join(D, f));
+for (const f of ['tablet.pdf', 'form.pdf', 'yazilar.pdf', 'cozumlu.pdf']) copyFileSync(yol('test/pdf/' + f), join(D, f));
 copyFileSync(yol('test/out/cikti/ornek.pdf'), join(D, 'ornek.pdf'));
 const port = 9778;
 const p = spawn(yol('src-tauri/target/release/pafta.exe'), [join(D, 'ornek.pdf')], { stdio: 'ignore', env: { ...process.env, PAFTA_TEST_KIMLIK: 'app.pafta.test', WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection` } });
@@ -59,6 +59,11 @@ try {
   await s.js('document.activeElement.select()'); await s.cmd('Input.insertText', { text: 'Akma sınırı işte 250 MPa.' }); await s.olana(`!!document.querySelector('.duzelt img')`); await bekle(300); await s.cek('app-duzelt.png');
   await s.dugme('Uygula'); await s.olana(`document.querySelector('.sekme[data-secili=true]').innerText.trim()==='yazilar-duzeltilmis'`); await s.olana(SAYFA_CIZILDI); await bekle(500); await farkli('duzeltilmis.pdf');
   bak('düzeltilen yazı diskte, Times New Roman ile', py(`import pymupdf,sys;d=pymupdf.open(sys.argv[1]);t=d[0].get_text().replace(chr(10),'');print('yield' in t,any('TimesNewRoman' in f[3] for f in d[0].get_fonts()),all(h in t for h in 'ışr'))`, join(D, 'duzeltilmis.pdf')), 'False True True');
+  // Çözüm perdesi: WebView2'de çizim, işaretin dosya yoluyla hatırlanması
+  await acil('cozumlu.pdf'); await s.js(`localStorage.removeItem('pafta-takildim')`); await tus('p', 80); await s.olana(`!!document.querySelector('.cozum-ortu')`); await bekle(900);
+  const kenar = () => s.js(`document.querySelector('.cozum[data-sayfa="1"] .cozum-kenar').style.top`); for (let i = 0; i < 5; i++) await tus(' ', 32); await bekle(300); const yer = await kenar(); await tus('t', 84); await bekle(200); await s.cek('app-perde.png');
+  bak('perde beşinci satırda', parseFloat(yer) > 10 && parseFloat(yer) < 25); await tus('Escape', 27); await acil('ornek.pdf'); await acil('cozumlu.pdf'); await arac('Takıldığım yerler'); await bekle(1200);
+  bak('takılınan yere döner', [await kenar(), await s.js(`document.querySelector('.cozum-serit strong').innerText`)], [yer, 'Takıldığın 1/1']); await s.js(`localStorage.removeItem('pafta-takildim')`); await tus('Escape', 27);
   // İmza, işaretler, gece
   await acil('form.pdf'); await tus('g', 71); await s.dugme('İşaretler'); await bekle(600); await s.cek('app-gece.png'); await tus('g', 71);
   await s.dugme('Sayfalar'); await bekle(900); await s.cek('app-sayfalar.png'); await tus('i', 73); await bekle(500); await s.cek('app-imza.png'); bak('İ imza penceresi', await s.js(`document.querySelector('.pencere strong')?.innerText`), 'İmzala');

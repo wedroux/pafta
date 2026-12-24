@@ -113,7 +113,39 @@ def yazilar():
     d.update_stream(x, b"BT /helv 11 Tf 60 700 Td [(The)-333(stress)-333(is)-333(giv)28(en)-333(b)28(y)-333(E)]TJ /helv 7 Tf 119.5 4 Td [(2)]TJ ET BT /helv 11 Tf 60 680 Td (first) Tj ( second) Tj ( third) Tj T* 0 -14 Td (relative \\(next\\) line) Tj ET")
     d.save(OUT / "yazilar.pdf", garbage=1); d.close()
 
+def cozumlu():
+    """Çözüm perdesi: satır arası, kesir, çerçeve, iki sütun, eğik ve kirli tarama, yan duran sayfa, boş sayfa, şekil, el yazısı."""
+    import warnings, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+    d = pymupdf.open()
+    def yaz(p, x, y, l, boy=11, ara=14):
+        for i, s in enumerate(l): p.insert_text((x, y + i * ara), s, fontname="tr", fontsize=boy, fontfile=ARIAL)
+    CUMLE = ["Şekildeki çubuğa 20 kN çekme kuvveti etki etmektedir.", "Çubuğun çapı 16 mm, boyu 1,2 m olduğuna göre gerilmeyi,", "uzamayı ve emniyet katsayısını bulunuz. (E = 200 GPa)"]
+    COZUM = ["Kesit alanı çaptan bulunur ve yaklaşık 201 mm² çıkar.", "Gerilme kuvvetin alana bölümüdür, iğne gibi düşünülür.", "Uzama Hooke yasasından ğüşöç harfleriyle yazılır."]
+    # 1: iki soru; aralarında boşluk, 11 punto 14 aralık. 14 satır
+    p = d.new_page(); yaz(p, 60, 80, ["Soru 1"] + CUMLE); yaz(p, 60, 150, COZUM); yaz(p, 60, 230, ["Soru 2"] + CUMLE); yaz(p, 60, 300, COZUM)
+    # 2: kesirli formüller, çevresinde çerçeve ve altı çizili başlık
+    f = plt.figure(figsize=(8.27, 11.69)); f.add_artist(plt.Rectangle((.08, .55), .84, .4, fill=False)); f.text(.12, .91, "Verilenler: F = 20 kN, d = 16 mm", fontsize=12); f.text(.12, .85, r"$A=\frac{\pi d^2}{4}=201\ mm^2$", fontsize=15); f.text(.12, .77, r"$\sigma=\frac{F}{A}=\frac{20000}{201}=99.5\ MPa$", fontsize=15); f.text(.12, .69, r"$\delta=\frac{\sigma L}{E}=0.597\ mm$", fontsize=15); f.text(.12, .61, "Sonuc: emniyetli", fontsize=12)
+    s = io.BytesIO(); f.savefig(s, format="pdf"); plt.close(f); d.insert_pdf(pymupdf.open("pdf", s.getvalue()))
+    # 3: iki sütun. Başlık, solda 20 sağda 22 satır (kaymış), altta sayfa numarası
+    p = d.new_page(); yaz(p, 60, 60, ["Bölüm sonu soruları ve çözümleri, bütün eni kaplayan başlık satırı burada durur."], 13)
+    for x, y, n in ((50, 100, 40), (310, 107, 41)): yaz(p, x, y, [("Sütundaki satır burada akar ve kenara varır " + str(i))[:46] for i in range(n)], 10, 13)
+    yaz(p, 290, 800, ["42"])
+    # 4: 1. sayfanın 1,7 derece eğik, gölgeli ve tozlu taraması
+    q = d[0].get_pixmap(dpi=150, colorspace=pymupdf.csGRAY); im = Image.frombytes("L", (q.width, q.height), q.samples).rotate(-1.7, resample=Image.BICUBIC, fillcolor=255)
+    a = np.asarray(im).astype(float) * np.linspace(.72, 1, q.width)[None, :]; g = np.random.default_rng(3); a += g.normal(0, 7, a.shape); a[g.random(a.shape) < .0008] = 40
+    s = io.BytesIO(); Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(s, "JPEG", quality=60); p = d.new_page(); p.insert_image(p.rect, stream=s.getvalue())
+    # 5: yan basılıp çevrilmiş sayfa. 3 satır
+    p = d.new_page()
+    for i, s in enumerate(COZUM): p.insert_text((100 + i * 20, 700), s, fontname="tr", fontsize=12, fontfile=ARIAL, rotate=90)
+    p.set_rotation(90)
+    # 6: boş; 7: büyük şekil; 8: işaret olarak kalemle yazılmış üç satır
+    d.new_page()
+    p = d.new_page(); yaz(p, 60, 80, ["Şekil"]); [p.draw_circle((300, 420), r) for r in range(20, 260, 12)]
+    p = d.new_page()
+    for i in range(3): p.add_ink_annot([[(80 + t * 4, 150 + i * 60 + 9 * float(np.sin(t * .9))) for t in range(90)]]).update()
+    d.save(OUT / "cozumlu.pdf", garbage=1); d.close()
+
 import sys
-for f in [g for g in (buyuk, tarama, tablet, form, cizim, yazilar) if not sys.argv[1:] or g.__name__ in sys.argv[1:]]:
+for f in [g for g in (buyuk, tarama, tablet, form, cizim, yazilar, cozumlu) if not sys.argv[1:] or g.__name__ in sys.argv[1:]]:
     t = time.time(); f(); print(f.__name__, f"{time.time()-t:.1f}s")
 for f in sorted(OUT.glob("*.pdf")): print(f.name, f"{f.stat().st_size/1e6:.1f} MB")
