@@ -15,7 +15,7 @@ const useAraclar = (): Arac[] => {
   const sec = useAracSec();
   const yerImi = useYerImiEkle();
   return [
-    ...[...TEMEL, ...SEKIL].map(({ simge, ...a }): Arac => ({ ...a, grup: 'İşaretle', yap: () => sec(a.id) })),
+    ...[...TEMEL, ...SEKIL].map(({ simge, ...a }): Arac => ({ ...a, grup: 'İşaretle', yerinde: true, yap: () => sec(a.id) })),
     { id: 'hepsini-vurgula', ad: 'Bir sözcüğü her yerde vurgula', es: 'bul tümü', grup: 'İşaretle', Pencere: HepsiniVurgula },
     { id: 'yer-imi', ad: 'Yer imi ekle', ne: 'Bu sayfayı içindekilere ekler.', tus: 'B', es: 'içindekiler bookmark', grup: 'İşaretle', yap: yerImi },
     { id: 'gom', ad: 'İşaretleri sayfaya göm', ne: 'Düzenlenemeyen yeni bir kopya.', es: 'düzleştir flatten', grup: 'İşaretle', Pencere: Gom },

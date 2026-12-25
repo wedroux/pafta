@@ -1,14 +1,14 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GRUPLAR, useBaglam, type Arac, type Grup } from './modul';
 import { Simge, type SimgeAdi } from './Simge';
 
 /** Her grup üst barda hangi düğmenin altında. `Record` olduğu için yeni bir grup menüsüz kalamaz. */
 const DUGME: Record<Grup, string> = {
   Sayfalar: 'Sayfalar',
-  İşaretle: 'İşaretle',
+  Çalış: 'Çalış',
+  Çevir: 'Çalış',
+  İşaretle: 'Çalış',
   Ölç: 'Ölç',
-  Çevir: 'İşaretle',
-  Çalış: 'İşaretle',
   'İmzala ve doldur': 'İmzala',
   'Sayfa düzeni': 'Düzen',
   Koru: 'Koru',
@@ -16,13 +16,13 @@ const DUGME: Record<Grup, string> = {
   Görünüm: 'Görünüm',
   Belge: 'Aktar',
 };
-export const gruplari = (dugme: string) => GRUPLAR.filter((g) => DUGME[g] === dugme);
 /** İş sırasıyla soldaki düğmeler; Görünüm sağda, yakınlaştırmanın yanında durur. */
 export const IS_SIRASI = [...new Set(GRUPLAR.map((g) => DUGME[g]))].filter((d) => d !== 'Görünüm');
 
 type Ozellik = {
   ad: string;
-  gruplar: readonly Grup[];
+  /** Verilirse menüde önce bu düğmelerin adları durur, yanında yalnız seçilenin araçları. */
+  konular?: readonly string[];
   araclar: Arac[];
   /** Açık menünün adı; bardaki düğmeler bunu paylaşır. */
   acik: string | null;
@@ -32,14 +32,20 @@ type Ozellik = {
 };
 
 /** Üst bardaki bir düğme ve hemen altında açılan menüsü. */
-export function AracMenusu({ ad, gruplar, araclar, acik, ac, simge }: Ozellik) {
+export function AracMenusu({ ad, konular, araclar, acik, ac, simge }: Ozellik) {
   const { arac } = useBaglam();
   const dugme = useRef<HTMLButtonElement>(null);
   const kutu = useRef<HTMLDivElement>(null);
   const sondan = useRef(false);
+  const bekleyen = useRef(0);
+  const [konu, setKonu] = useState(konular?.[0] ?? ad);
   const secili = acik === ad;
-  const bolumler = gruplar.map((g) => [g, araclar.filter((a) => a.grup === g)] as const).filter(([, l]) => l.length);
-  const ogeler = () => [...kutu.current!.querySelectorAll<HTMLElement>('[role=menuitem]')];
+  const bolumler = GRUPLAR.filter((g) => DUGME[g] === konu)
+    .map((g) => [g, araclar.filter((a) => a.grup === g && !a.yerinde)] as const)
+    .filter(([, l]) => l.length);
+  const konuda = () => !!document.activeElement?.matches('[data-konu]');
+  /** Odağın bulunduğu sütun: konular ya da araçlar. */
+  const ogeler = (konulardan = konuda()) => [...kutu.current!.querySelectorAll<HTMLElement>(konulardan ? '[data-konu]' : '[role=menuitem]:not([data-konu])')];
   const kapat = () => {
     ac(null);
     dugme.current!.focus();
@@ -53,7 +59,7 @@ export function AracMenusu({ ad, gruplar, araclar, acik, ac, simge }: Ozellik) {
     k.style.top = `${d.bottom + 5}px`;
     k.style.maxHeight = `${innerHeight - d.bottom - 13}px`;
     k.style.left = `${Math.max(8, Math.min(d.left, innerWidth - k.offsetWidth - 8))}px`;
-    ogeler().at(sondan.current ? -1 : 0)?.focus();
+    (k.querySelector<HTMLElement>('[data-konu][aria-expanded=true]') ?? ogeler().at(sondan.current ? -1 : 0))?.focus();
     sondan.current = false;
   }, [secili]);
 
@@ -97,6 +103,11 @@ export function AracMenusu({ ad, gruplar, araclar, acik, ac, simge }: Ozellik) {
     if (git !== undefined) {
       e.preventDefault();
       l[git].focus();
+      if (konuda()) setKonu(l[git].dataset.konu!);
+    } else if (konuda() ? e.key === 'ArrowRight' : konular && e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (konuda()) ogeler(false)[0].focus();
+      else kutu.current!.querySelector<HTMLElement>('[data-konu][aria-expanded=true]')!.focus();
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       const yan = [...document.querySelectorAll<HTMLElement>('header.ust [data-menu]')].filter((x) => x.getClientRects().length);
@@ -106,6 +117,13 @@ export function AracMenusu({ ad, gruplar, araclar, acik, ac, simge }: Ozellik) {
       kapat();
     }
   };
+
+  /** Fare araçlara giderken yolundaki konulara değer; üstünde biraz durulunca geçilir. */
+  const ustunde = (k: string | null) => {
+    clearTimeout(bekleyen.current);
+    if (k && k !== konu) bekleyen.current = window.setTimeout(() => setKonu(k), 110);
+  };
+  useEffect(() => () => clearTimeout(bekleyen.current), [secili]);
 
   return (
     <div className="menu-kabi" onKeyDown={tus}>
@@ -125,8 +143,32 @@ export function AracMenusu({ ad, gruplar, araclar, acik, ac, simge }: Ozellik) {
       {secili && (
         <>
           <div className="arac-menusu-alani" />
-          <div ref={kutu} className={bolumler.length > 3 ? 'arac-menusu sutunlu' : 'arac-menusu'} role="menu" aria-label={ad}>
-            <div>
+          <div ref={kutu} className={konular ? 'arac-menusu konulu' : 'arac-menusu'} role="menu" aria-label={ad}>
+            {konular && (
+              <div className="konular" role="none">
+                {konular.map((k) => (
+                  <button
+                    key={k}
+                    data-konu={k}
+                    role="menuitem"
+                    aria-haspopup="menu"
+                    aria-expanded={k === konu}
+                    tabIndex={-1}
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && ustunde(k)}
+                    onPointerLeave={() => ustunde(null)}
+                    onClick={(e) => {
+                      ustunde(null);
+                      setKonu(k);
+                      // Enter ya da Boşluk: odakla gelinen konunun araçları zaten yanda.
+                      if (!e.detail) ogeler(false)[0].focus();
+                    }}
+                  >
+                    {k}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div role={konular && 'menu'} aria-label={konular && konu}>
               {bolumler.map(([g, l]) => (
                 <section key={g} role="group" aria-label={g}>
                   {bolumler.length > 1 && <h2 aria-hidden>{g}</h2>}

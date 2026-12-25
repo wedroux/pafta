@@ -195,7 +195,7 @@ header.ust > :not(.bosluk, .arama) { flex: none; }
 .perde strong { font: 400 20px var(--teknik); }
 .perde [role=alertdialog] div { display: flex; gap: 8px; }
 
-/* Üst bar menüleri: iş sırasıyla ayrı düğmeler; dar pencerede hepsi tek "Araçlar" menüsünde toplanır. */
+/* Üst bar menüleri: iş sırasıyla ayrı düğmeler; dar pencerede tek "Araçlar" menüsünün konuları olurlar. */
 header.ust { position: relative; }
 .ayrac { flex: none; width: 1px; height: 20px; background: var(--ince); margin: 0 2px; }
 .menuler { display: flex; }
@@ -213,11 +213,11 @@ header.ust { position: relative; }
 .arac-menusu button:hover, .arac-menusu button:focus-visible { background: var(--ince); }
 .arac-menusu button:focus-visible { outline-offset: -2px; }
 .arac-menusu kbd { font: 12px var(--teknik); color: var(--soluk); white-space: nowrap; }
-.arac-menusu.sutunlu { width: min(860px, calc(100vw - 16px)); }
-.sutunlu > div { columns: 4 190px; column-gap: 8px; }
-.sutunlu section { break-inside: avoid; }
-.sutunlu section + section { border-top: 0; margin-top: 0; padding-bottom: 8px; }
-.sutunlu button { gap: 10px; white-space: normal; }
+/* Boyu en uzun konuya göre sabit: konu değişince menü oynamaz. */
+.arac-menusu.konulu { display: grid; grid-template-columns: 116px 272px; min-height: 324px; padding: 0; }
+.konulu > div { padding: 4px; }
+.konulu .konular { border-right: 1px solid var(--ince); }
+.konular button[aria-expanded='true'] { background: var(--ince); }
 
 /* Araç pencereleri */
 .perde .pencere { background: var(--yuzey); border: 1px solid var(--cizgi); box-shadow: var(--golge); padding: 22px 24px 18px; display: grid; gap: 16px; width: min(440px, 92vw); max-height: 88vh; overflow: auto; }
@@ -225,6 +225,7 @@ header.ust { position: relative; }
 .pencere:focus { outline: 0; }
 .pencere header p { color: var(--soluk); margin-top: 4px; }
 .pencere footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.pencere footer .durum { margin-right: auto; align-self: center; font: 14px var(--teknik); color: var(--soluk); font-variant-numeric: tabular-nums; }
 .pencere .hata { color: var(--kalem); }
 .alan { display: grid; gap: 5px; }
 .alan > span { font: 14px var(--teknik); color: var(--soluk); }
@@ -265,6 +266,7 @@ header.ust { position: relative; }
 }
 @media (max-width: 799px) {
   header.ust { gap: 3px; padding-inline: 8px; }
+  header.ust > .ikon, header.ust > .grup > .ikon:not(.menu-oku) { width: 30px; }
   header.ust > .ayrac { display: none; }
 }
 

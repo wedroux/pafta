@@ -2,14 +2,14 @@
 
 Windows için sade bir PDF uygulaması. Çeviri dışında her iş bilgisayarda yapılır; dosyalar hiçbir yere yüklenmez. Çeviride yalnız seçtiğin yerin ya da açık sayfanın yazısı Claude'a gider. Arayüz Türkçedir.
 
-Kişisel kullanım için yazıldı. Tauri 2 (Rust), React 19, Vite ve TypeScript kullanır; PDF motoru EmbedPDF'tir (PDFium, WebAssembly).
+Kişisel kullanım için yazıldı. Tauri 2 (Rust), React 19, Vite ve TypeScript kullanır; PDF motoru EmbedPDF'tir (PDFium; ekranda WebAssembly, baskıda Windows sürümü).
 
 ## Neler yapar
 
 **Okuma**
 - Belgeleri sekmelerde açar; son açılanları ve kalınan sayfayı hatırlar.
 - Belgede arama, yakınlaştırma, gece kâğıdı (dosya değişmez), açık ve koyu tema.
-- Parolalı belgeleri açar. İşaretli ya da işaretsiz yazdırır.
+- Parolalı belgeleri açar.
 
 **İşaretleme**
 - Vurgu, alt çizgi, üst çizgi, dalgalı çizgi, not, kalem, metin kutusu, ok, çizgi, kutu, daire.
@@ -57,6 +57,12 @@ Kişisel kullanım için yazıldı. Tauri 2 (Rust), React 19, Vite ve TypeScript
 - Word (.docx), Markdown, düz metin, Excel (.xlsx), CSV, PNG (150 ya da 300 dpi); sayfa aralığı seçilebilir. Excel ve CSV yalnız tabloları alır.
 - Dosya küçültme (üç düzey).
 - Belge bilgisini (başlık, yazar, konu, anahtar sözcükler) değiştirme ya da silme.
+
+**Yazdırma**
+- Yazıcı, kâğıt, kopya, gri tonlama, toner tasarrufu, iki yüz ve yazıcının kendi ayar penceresi tek pencerede; sağda kâğıdın gerçek önizlemesi ve yazıcının basamadığı kenarlar.
+- Tümü, açık sayfa, ekranda görünen yer ya da sayfa aralığı; yalnız tek ya da çift sayfalar, sondan başlama.
+- Sığdırma, gerçek boyut, özel ölçek; poster (kesim izi ve örtüşmeyle), kâğıt başına 2 ile 16 sayfa, kitapçık.
+- Yazılar yazıcıya resim olarak değil çizim olarak gider, yazıcının kendi çözünürlüğünde basılır. Baskı ayrı bir süreçte çalışır.
 
 **Kayıt**
 - Var olan bir PDF'in üstüne yazmadan önce yedeğini alır: dosyanın ilk hâli ve son dört kayıt, `%LOCALAPPDATA%\app.pafta.desktop\yedek` altında. Yedekler eski dosyanın kopyasıdır ve diskte kalır.
@@ -116,7 +122,7 @@ Sonra istenen test tek tek çalıştırılır, örneğin:
 node tools/sayfalar.mjs
 ```
 
-Gerçek uygulamayı süren testler (`isaret.mjs`, `uygulama.mjs`, `bellek.mjs`, `bellek2.mjs`) önce `npx tauri build` ister. `uygulama.mjs` ayrıca `cikti.mjs`'nin, `dogrula.py` ve `edge_ac.mjs` ise `isaret.mjs`'nin ürettiği dosyaları okur.
+Gerçek uygulamayı süren testler (`isaret.mjs`, `uygulama.mjs`, `yazici.mjs`, `bellek.mjs`, `bellek2.mjs`) önce `npx tauri build` ister. `uygulama.mjs` ayrıca `cikti.mjs`'nin, `dogrula.py` ve `edge_ac.mjs` ise `isaret.mjs`'nin ürettiği dosyaları okur.
 
 Kayıt kodunun Rust testleri (önce arayüz derlenmiş olmalı):
 
@@ -150,15 +156,15 @@ Doğrudan bağımlılıklar (lisanslar paketlerin kendi bildirimidir):
 
 | Bileşen | Lisans |
 | --- | --- |
-| `@embedpdf/core`, `core-geometry`, `engine`, `engine-core`, `react` | Apache-2.0 |
+| `@embedpdf/core`, `core-geometry`, `engine`, `engine-core`, `engine-runtime-win32-x64`, `react` | Apache-2.0 |
 | `@cantoo/pdf-lib`, `@pdf-lib/fontkit` | MIT |
 | `docx`, `fflate`, `react`, `react-dom` | MIT |
 | `@tauri-apps/api` | Apache-2.0 veya MIT |
 | `tauri`, `tauri-plugin-dialog`, `tauri-plugin-single-instance` | Apache-2.0 veya MIT |
-| `serde`, `serde_json` | MIT veya Apache-2.0 |
+| `serde`, `serde_json`, `windows` | MIT veya Apache-2.0 |
 | Liberation Sans yazı tipi (`public/yazi/`) | GPL v2, yazı tipi gömme istisnasıyla ([metin](public/yazi/LICENSE_LIBERATION)) |
 
-- EmbedPDF'in WebAssembly motoru [PDFium](https://pdfium.googlesource.com/pdfium/)'dan türetilmiştir (paketin `NOTICE.md` dosyası).
+- EmbedPDF'in motoru (WebAssembly ve baskıda kullanılan `embedpdf.dll`) [PDFium](https://pdfium.googlesource.com/pdfium/)'dan türetilmiştir (paketin `NOTICE.md` dosyası).
 - Dolaylı bağımlılıkların çoğu MIT veya Apache-2.0'dır. npm tarafında ayrıca BSD-3-Clause, 0BSD ve Zlib; Rust tarafında ayrıca MPL-2.0, Unicode-3.0, BSD-3-Clause ve Zlib lisanslı paketler vardır.
 
 Pafta'nın kendi kodu [MIT lisansı](LICENSE) altındadır. Yukarıdaki üçüncü taraf bileşenler kendi lisanslarıyla gelir.

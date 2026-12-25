@@ -3,7 +3,7 @@ import type { AnyPlugin } from '@embedpdf/core';
 import type { Dosya } from './dosya';
 import type { SimgeAdi } from './Simge';
 
-export const GRUPLAR = ['Sayfalar', 'İşaretle', 'Çevir', 'Çalış', 'Ölç', 'İmzala ve doldur', 'Sayfa düzeni', 'Koru', 'Dışa aktar', 'Görünüm', 'Belge'] as const;
+export const GRUPLAR = ['Sayfalar', 'Çalış', 'Çevir', 'İşaretle', 'Ölç', 'İmzala ve doldur', 'Sayfa düzeni', 'Koru', 'Dışa aktar', 'Görünüm', 'Belge'] as const;
 export type Grup = (typeof GRUPLAR)[number];
 
 /** Açık belgenin kabuğu. Araçlar belgeye ve diske yalnız buradan ulaşır. */
@@ -37,6 +37,8 @@ export type Arac = {
   /** Tek harfse kısayol olarak kendiliğinden bağlanır; başka metin yalnız gösterilir. */
   tus?: string;
   grup: Grup;
+  /** Ekranda zaten düğmesi ya da başka bir aracın penceresinde seçeneği var: menüde yinelenmez, Ctrl K'de bulunur. */
+  yerinde?: true;
   /** Ya `yap` ya `Pencere`. */
   yap?: (b: Baglam) => unknown;
   Pencere?: ComponentType<{ kapat: () => void }>;

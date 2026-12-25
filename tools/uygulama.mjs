@@ -1,6 +1,6 @@
-// Gerçek uygulamada yeni özellikler: yalnız Windows'un dosya ve yazdırma pencereleri taklit edilir, diske yazma gerçektir.
+// Gerçek uygulamada yeni özellikler: yalnız Windows'un dosya pencereleri taklit edilir, diske yazma ve sanal yazıcıya baskı gerçektir.
 import { spawn, execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { baglan, bekle, CIKTI, SAYFA_CIZILDI } from './cdp.mjs';
@@ -23,7 +23,6 @@ const onayla = () => s.js(`document.querySelector('.pencere .dolu').click()`);
 const acil = async (ad) => { await sec(join(D, ad)); await tus('o', 79, 2); await s.olana(`document.querySelector('.sekme[data-secili=true]')?.innerText.trim()===${JSON.stringify(ad.replace('.pdf', ''))}`); await s.olana(SAYFA_CIZILDI); await bekle(700); };
 const farkli = async (ad) => { await sec(join(D, ad)); await tus('S', 83, 10); await s.olana(`document.querySelector('.bildirim')?.innerText==='Kaydedildi'`); await bekle(300); };
 try {
-  await s.cmd('Page.addScriptToEvaluateOnNewDocument', { source: `window.print=function(){top.__basilan=(top.__basilan??0)+1}` });
   await s.olana(SAYFA_CIZILDI);
   // Windows'un dosya pencereleri: istek uygulamaya ulaşmadan yanıtlanır.
   await s.js(`(()=>{const f=window.fetch;window.fetch=(u,...k)=>decodeURIComponent(String(u?.url??u)).includes('plugin:dialog')?Promise.resolve(new Response(JSON.stringify(globalThis.__sec??null),{headers:{'Tauri-Response':'ok','Content-Type':'application/json'}})):f(u,...k)})()`);
@@ -36,8 +35,18 @@ try {
   await sec(join(D, 'ornek.docx')); await tus('e', 69, 2); await onayla(); bak('Word', [await kapandi(), existsSync(join(D, 'ornek.docx'))], [null, true]);
   bak('Word içeriği', py(`import docx,sys;d=docx.Document(sys.argv[1]);print(d.paragraphs[0].style.name,'|',d.paragraphs[0].text,'|',len(d.tables))`, join(D, 'ornek.docx')), 'Heading 1 | Isı Transferi ve Akışkanlar | 2');
   for (const beklenen of ['ornek', 'ornek (2)']) { await sec(D); await arac('Markdown (.md)'); await onayla(); bak('Markdown klasörü ' + beklenen, [await kapandi(), readdirSync(join(D, beklenen)).sort()], [null, ['ornek-resim-1.' + (existsSync(join(D, beklenen, 'ornek-resim-1.jpg')) ? 'jpg' : 'png'), 'ornek.md']]); }
-  // Yazdırma (gizli çerçeve CSP'den geçiyor mu)
-  await tus('p', 80, 2); await onayla(); const yh = await kapandi(); await bekle(1300); bak('yazdırma', [yh, await s.js('window.__basilan')], [null, 1]);
+  // Yazdırma: yazıcı listesi ve kâğıtlar Windows'tan gelir, sanal yazıcıya gerçekten basılır
+  await tus('p', 80, 2); await s.olana(`!!document.querySelector('.yazdir .kagit-yuzu image')`); await bekle(300); await s.cek('app-yazdir.png');
+  bak('kurulu yazıcılar listede', await s.js(`[...document.querySelector('.yazdir select').options].some(o=>o.text==='Microsoft Print to PDF')`));
+  const varsayilan = execFileSync('powershell.exe', ['-NoProfile', '-Command', '[Console]::OutputEncoding=[Text.Encoding]::UTF8;(Get-CimInstance Win32_Printer | Where-Object Default).Name'], { encoding: 'utf8' }).trim(); bak('varsayılan yazıcı seçili gelir', await s.js(`document.querySelector('.yazdir select').value`), varsayilan);
+  // Her yazıcının bilgisi okunur, hiçbirine basılmaz.
+  const yaziciSec = async (ad) => { await s.js(`(()=>{const e=document.querySelector('.yazdir select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,${JSON.stringify(ad)});e.dispatchEvent(new Event('change',{bubbles:true}))})()`); await bekle(1200); };
+  for (const ad of await s.js(`[...document.querySelector('.yazdir select').options].map(o=>o.value)`)) { await yaziciSec(ad); const d = await s.js(`(()=>{const k=document.querySelectorAll('.yazdir select')[1];return {kagit:k?.options.length??0,secili:k?.selectedOptions[0]?.text,hazir:!!document.querySelector('.yazdir .dolu:not(:disabled)'),hata:document.querySelector('.yazdir .hata')?.textContent,olcu:document.querySelector('.yz-onizleme')?.innerText.split('\\n').slice(0,2)}})()`); console.log('     ', ad, JSON.stringify(d)); if (/LaserJet/.test(ad)) await s.cek('app-yazdir-lazer.png'); bak('yazıcı okunur: ' + ad, d.kagit > 0 && d.hazir); }
+  await s.js(`(()=>{const e=document.querySelector('.yazdir select');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,'Microsoft Print to PDF');e.dispatchEvent(new Event('change',{bubbles:true}))})()`); await bekle(300); await s.olana(`!!document.querySelector('.yazdir .dolu:not(:disabled)')`);
+  // Yanlış yazıcıya kâğıt gitmesin: seçim tutmadıysa basılmaz.
+  if ((await s.js(`document.querySelector('.yazdir select').value`)) !== 'Microsoft Print to PDF') throw new Error('sanal yazıcı seçilemedi');
+  await sec(join(D, 'baski.pdf')); await onayla(); bak('yazdırma', [await kapandi(60000), await bildirim()], [null, 'Dosyaya yazdırıldı']); for (let i = 0; i < 40 && !(existsSync(join(D, 'baski.pdf')) && readFileSync(join(D, 'baski.pdf')).subarray(-1024).includes('%%EOF')); i++) await bekle(250);
+  bak('basılan dosya', py(`import pymupdf,sys;d=pymupdf.open(sys.argv[1]);print(len(d),[round(x) for x in d[0].rect[2:]],len(d[0].get_drawings())>50)`, join(D, 'baski.pdf')), '3 [595, 842] True'); // yazılar çizim olarak basılır
   // Sayfa numarası: gömülü yazı, önizleme, yeni belge, farklı kaydet
   await arac('Sayfa numarası ekle'); await bekle(1500); await s.cek('app-numara.png'); bak('önizleme çizildi', await s.js(`document.querySelector('.duzen-onizleme canvas').width>100`)); await onayla(); bak('numara', await kapandi(), null);
   await s.olana(SAYFA_CIZILDI); await bekle(500); await farkli('numarali.pdf');

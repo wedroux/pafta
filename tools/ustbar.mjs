@@ -9,6 +9,7 @@ const tus = async (key, vk, modifiers = 0) => {
 };
 const ok = { sol: () => tus('ArrowLeft', 37), yukari: () => tus('ArrowUp', 38), sag: () => tus('ArrowRight', 39), asagi: () => tus('ArrowDown', 40) };
 const dugme = (m) => `document.querySelector('header.ust [data-menu="${m}"]')`;
+const konuDugmesi = (k) => `document.querySelector('.arac-menusu [data-konu="${k}"]')`;
 const kutu = (q) => s.js(`(()=>{const r=${q}.getBoundingClientRect();return {x:r.x,y:r.y,en:r.width,boy:r.height,sag:r.right,alt:r.bottom}})()`);
 const orta = async (q) => { const r = await kutu(q); return [r.x + r.en / 2, r.y + r.boy / 2]; };
 const bas = async (q) => { await s.tikla(...(await orta(q))); await bekle(200); };
@@ -25,18 +26,21 @@ const butunAraclar = async () => {
   await tus('Escape', 27);
   return l.sort();
 };
-/** Görünen bütün menüleri açıp öğelerini toplar; menü pencereye sığmıyor ya da sonuna kaydırılamıyorsa not eder. */
+/** Görünen bütün menüleri ve konularını açıp öğelerini toplar; menü pencereye sığmıyor ya da sonuna kaydırılamıyorsa not eder. */
 const menuleriGez = async () => {
-  const araclar = [], gruplar = [], sigmayan = [];
+  const araclar = [], gruplar = [], sigmayan = [], uzunluk = {}, boylar = new Set();
   for (const m of await gorunen()) {
     await bas(dugme(m));
-    const r = await s.js(`(()=>{const k=document.querySelector('.arac-menusu');const o=[...k.querySelectorAll('[role=menuitem]')];o.at(-1).scrollIntoView({block:'nearest'});const R=k.getBoundingClientRect(),son=o.at(-1).getBoundingClientRect();
-      return {ad:k.getAttribute('aria-label'),o:o.map(b=>b.firstChild.textContent),g:[...k.querySelectorAll('[role=group]')].map(x=>x.getAttribute('aria-label')),
-      icerde:R.left>=0&&R.top>=0&&R.right<=innerWidth&&R.bottom<=innerHeight&&son.bottom<=R.bottom+1&&son.right<=R.right+1&&k.scrollWidth<=k.clientWidth}})()`);
-    araclar.push(...r.o); gruplar.push(...r.g); if (!r.icerde || r.ad !== m) sigmayan.push(m);
+    for (const konu of await s.js(`(l=>l.length?l:[null])([...document.querySelectorAll('.arac-menusu [data-konu]')].map(b=>b.dataset.konu))`)) {
+      if (konu) await bas(konuDugmesi(konu));
+      const r = await s.js(`(()=>{const k=document.querySelector('.arac-menusu');const o=[...k.querySelectorAll('[role=menuitem]:not([data-konu])')];o.at(-1).scrollIntoView({block:'nearest'});const R=k.getBoundingClientRect(),son=o.at(-1).getBoundingClientRect();
+        return {ad:k.getAttribute('aria-label'),o:o.map(b=>b.firstChild.textContent),g:[...k.querySelectorAll('[role=group]')].map(x=>x.getAttribute('aria-label')),boy:R.height,
+        icerde:R.left>=0&&R.top>=0&&R.right<=innerWidth&&R.bottom<=innerHeight&&son.bottom<=R.bottom+1&&son.right<=R.right+1&&k.scrollWidth<=k.clientWidth}})()`);
+      araclar.push(...r.o); gruplar.push(...r.g); uzunluk[konu ?? m] = r.o.length; if (konu) boylar.add(r.boy); if (!r.icerde || r.ad !== m) sigmayan.push(konu ?? m);
+    }
     await tus('Escape', 27);
   }
-  return { araclar: araclar.sort(), gruplar, sigmayan };
+  return { araclar: araclar.sort(), gruplar, sigmayan, uzunluk, boylar: [...boylar] };
 };
 /** Bar tek satır mı, parçalar pencerede mi, birbirine biniyor mu. Altına inen arama kutusu barın dışındadır. */
 const duzen = () => s.js(`(()=>{const h=document.querySelector('header.ust'),H=h.getBoundingClientRect();
@@ -56,13 +60,24 @@ const tema = async (koyu) => { if ((await s.js(`document.documentElement.dataset
 
 try {
   await s.git('http://localhost:1427/?dosya=buyuk-kitap.pdf'); await s.olana(SAYFA_CIZILDI); await bekle(800);
-  bak('tek "Araçlar" düğmesi kalktı, iş sırasıyla gruplar', await gorunen(), ['Sayfalar', 'İşaretle', 'Ölç', 'İmzala', 'Düzen', 'Koru', 'Aktar', 'Görünüm']);
+  bak('tek "Araçlar" düğmesi kalktı, iş sırasıyla gruplar', await gorunen(), ['Sayfalar', 'Çalış', 'Ölç', 'İmzala', 'Düzen', 'Koru', 'Aktar', 'Görünüm']);
 
-  // Her araca ulaşılır: menülerin toplamı Ctrl K'deki araç listesine eşit, hiçbiri iki yerde değil.
+  // Menüde yinelenmeyenlerin gerçekten başka yeri var: alt çubuk, Şekil balonu, dışa aktarma penceresi, bardaki ve sekmedeki düğmeler.
+  const yazilar = (q) => s.js(`[...document.querySelectorAll('${q}')].map(b=>b.querySelector('span')?.innerText??b.innerText)`);
+  const cubuk = (await yazilar('nav.araclar button')).filter((x) => x && x !== 'Şekil');
+  await s.dugme('Şekil'); await bekle(200); const sekil = await yazilar('.sekil-balonu button'); await tus('Escape', 27);
+  await tus('e', 69, 2); await bekle(300); const bicim = await yazilar('.pencere .secenek button'); await tus('Escape', 27);
+  bak('işaret araçları alt çubukta', [cubuk, sekil], [['Vurgula', 'Altını çiz', 'Not', 'Kalem'], ['Üstünü çiz', 'Dalgalı çizgi', 'Metin kutusu', 'Ok', 'Çizgi', 'Kutu', 'Daire']]);
+  bak('biçimler dışa aktarma penceresinde', bicim, ['Word', 'Markdown', 'Metin', 'Excel', 'CSV', 'PNG']);
+  bak('ötekilerin düğmesi ekranda', await s.js(`['[aria-label^="Genişliğe"]','[aria-label$="temaya geç"]','header.ust > .dolu','header.ust > [aria-label="Yazdır"]','[aria-label="PDF aç"]','.sekme .kapa'].every(q=>document.querySelector(q)?.getClientRects().length)`));
+  const yerinde = [...cubuk, ...sekil, 'Word (.docx)', 'Markdown (.md)', 'Düz metin (.txt)', 'Excel (.xlsx)', 'CSV (.csv)', 'PNG resim', 'Genişliğe sığdır', 'Temayı değiştir', 'Kaydet', 'Yazdır', 'PDF aç', 'Belgeyi kapat'];
+
+  // Her araca ulaşılır: menülerin ve ekrandaki düğmelerin toplamı Ctrl K'deki araç listesine eşit, hiçbiri iki yerde değil.
   const hepsi = await butunAraclar();
   const genis = await menuleriGez();
   console.log('      araç sayısı:', hepsi.length);
-  bak('menülerde bütün araçlar, eksiksiz ve teksiz', genis.araclar, hepsi);
+  bak('menülerde kalan bütün araçlar, eksiksiz ve teksiz', [...genis.araclar, ...yerinde].sort(), hepsi);
+  console.log('      menü uzunlukları:', JSON.stringify(genis.uzunluk)); bak('hiçbir menüde dokuzdan çok araç yok', Math.max(...Object.values(genis.uzunluk)) <= 9);
   bak('menüler pencereye sığar', genis.sigmayan, []);
   bak('Görünüm ve Belge grupları yerinde', ['Görünüm', 'Belge'].filter((g) => !genis.gruplar.includes(g)), []);
 
@@ -77,14 +92,14 @@ try {
 
   // Fare
   await bas(dugme('Koru')); bak('ikinci basış kapatır', await acik(), null);
-  await bas(dugme('Sayfalar')); await gez(dugme('İşaretle')); bak('fareyle yan gruba geçilir', await acik(), 'İşaretle');
+  await bas(dugme('Sayfalar')); await gez(dugme('Çalış')); bak('fareyle yan gruba geçilir', await acik(), 'Çalış');
   await gez(dugme('Görünüm')); bak('Görünüm düğmesine de geçilir', await acik(), 'Görünüm');
   await s.tikla(640, 500); await bekle(200);
   bak('dışarı tıklayınca kapanır, odak düğmede', [await acik(), await odak()], [null, 'Görünüm']);
   await gez(dugme('Koru')); bak('menü kapalıyken üstünde gezmek açmaz', await acik(), null);
   await dokun(dugme('Sayfalar')); await dokun(dugme('Koru')); bak('dokunmayla yan gruba geçilir, kapanmaz', await acik(), 'Koru');
   await tus('Escape', 27);
-  await tus('k', 75); await bas(dugme('İşaretle'));
+  await tus('k', 75); await bas(dugme('Çalış'));
   const r = await s.js(`(()=>{const b=document.querySelector('.sahne img').getBoundingClientRect();return [b.x+b.width/2,b.y+200]})()`);
   await s.surukle([r, [r[0] + 40, r[1] + 20], [r[0] + 80, r[1]]]); await bekle(600);
   bak('menüyü kapatan sürükleme sayfaya çizmez', [await acik(), await s.js(`document.querySelectorAll('.sekme i').length`)], [null, 0]);
@@ -103,7 +118,7 @@ try {
   await tus('End', 35); bak('End sona gider', await odak(), 'Böl');
   await tus('Home', 36); bak('Home başa gider', await odak(), 'Sayfayı sola döndür');
   await s.cek('ustbar-klavye.png');
-  await ok.sag(); bak('sağ ok yan gruba', [await acik(), await odak()], ['İşaretle', 'Vurgula']);
+  await ok.sag(); bak('sağ ok yan gruba', [await acik(), await odak()], ['Çalış', 'Çözüm perdesi']);
   await ok.sol(); await ok.sol(); bak('sol ok baştan sona sarar', await acik(), 'Görünüm');
   await s.cek('ustbar-gorunum-menusu.png');
   await ok.sag(); bak('sağ ok sondan başa sarar', await acik(), 'Sayfalar');
@@ -152,15 +167,29 @@ try {
   for (const en of [1024, 800, 720]) {
     await boyut(en, 520);
     const r = await menuleriGez();
-    bak(`${en}x520: bütün araçlar ulaşılır`, r.araclar, hepsi);
+    bak(`${en}x520: bütün araçlar ulaşılır`, [...r.araclar, ...yerinde].sort(), hepsi);
     bak(`${en}x520: menüler pencereye sığar`, r.sigmayan, []);
   }
   await boyut(800);
   bak('dar pencerede tek "Araçlar" menüsü', await gorunen(), ['Araçlar', 'Görünüm']);
-  await bas(dugme('Araçlar')); await s.cek('ustbar-800-araclar-menusu.png');
-  await ok.sag(); bak('dar pencerede de sağ ok yan menüye', await acik(), 'Görünüm');
+  // Konulu menü: solda konular, sağda yalnız seçilenin araçları
+  const acikKonu = () => s.js(`document.querySelector('.arac-menusu [data-konu][aria-expanded=true]')?.dataset.konu ?? null`);
+  const r8 = await menuleriGez(); bak('konu değişince menü oynamaz', r8.boylar.length, 1);
+  await bas(dugme('Araçlar')); bak('son bakılan konuyla açılır', [await acikKonu(), await odak()], ['Aktar', 'Aktar']);
+  await tus('Home', 36); bak('konularda gezince araçları yanda görünür', [await acikKonu(), await s.js(`document.querySelectorAll('.arac-menusu [role=menuitem]:not([data-konu])').length`)], ['Sayfalar', 9]);
+  await ok.asagi(); await ok.sag(); bak('sağ ok araçlara geçer', [await acikKonu(), await odak()], ['Çalış', 'Çözüm perdesi']);
+  await ok.asagi(); bak('aşağı ok araçlarda ilerler', await odak(), 'Takıldığım yerler');
+  await ok.sol(); bak('sol ok konuya döner', await odak(), 'Çalış');
+  await tus('Enter', 13); bak('Enter da araçlara geçer', await odak(), 'Çözüm perdesi');
+  await ok.sag(); bak('araçlardan sağ ok yan menüye', await acik(), 'Görünüm'); await ok.sol(); bak('sol ok Araçlar menüsüne döner', await acik(), 'Araçlar');
+  await gez(konuDugmesi('Koru')); bak('fareyle konu değişir', await acikKonu(), 'Koru');
+  const [kx, ky] = await orta(konuDugmesi('Koru')), [ax, ay] = await orta(`[...document.querySelectorAll('.arac-menusu [role=menuitem]:not([data-konu])')].at(-1)`);
+  for (let i = 1; i <= 10; i++) { await s.cmd('Input.dispatchMouseEvent', { type: 'mouseMoved', x: kx + ((ax - kx) * i) / 10, y: ky + ((ay - ky) * i) / 10 }); await bekle(12); }
+  await bekle(250); bak('araçlara çapraz giderken konu değişmez', await acikKonu(), 'Koru');
+  await dokun(konuDugmesi('Ölç')); bak('dokunmayla konu seçilir', await acikKonu(), 'Ölç'); await s.cek('ustbar-800-araclar-menusu.png');
+  await tus('Escape', 27); await bas(dugme('Araçlar'));
   await boyut(1280); bak('pencere büyüyünce açık menü kapanır', await acik(), null);
-  await bas(dugme('İşaretle')); await s.cek('ustbar-1280-isaretle-menusu.png'); await gez(dugme('Aktar')); await s.cek('ustbar-1280-aktar-menusu.png');
+  await bas(dugme('Çalış')); await s.cek('ustbar-1280-calis-menusu.png'); await gez(dugme('Aktar')); await s.cek('ustbar-1280-aktar-menusu.png');
   await tus('Escape', 27); await tema(true); await bas(dugme('Sayfalar')); await s.cek('ustbar-1280-koyu-sayfalar-menusu.png');
   await boyut(800); await bas(dugme('Araçlar')); await s.cek('ustbar-800-koyu-araclar-menusu.png');
   await tus('Escape', 27); await s.arac('Parola koy'); await bekle(300);

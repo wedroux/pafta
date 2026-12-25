@@ -11,11 +11,11 @@ import { LinkLayer } from '@embedpdf/react/link';
 import { useHistory } from '@embedpdf/react/history';
 import { sonlar, sonSil, sonYaz, type Dosya } from './dosya';
 import { AracCubugu, useCubuk } from './AracCubugu';
-import { AracMenusu, gruplari, IS_SIRASI } from './AracMenusu';
+import { AracMenusu, IS_SIRASI } from './AracMenusu';
 import { Komutlar, type Komut } from './Komutlar';
 import { BaglamKabi, useBaglam, type Arac, type Baglam } from './modul';
 import { moduller } from './moduller';
-import { Yazdir } from './Yazdir';
+import { Yazdir } from './yazdir/Yazdir';
 import { CubukDugmeleri } from './moduller/isaret';
 import { YAKIN } from './motor';
 import { Simge } from './Simge';
@@ -175,16 +175,16 @@ function Okuma({ dosya, kaydedildi, kaydediyor, yaz, farkliYaz, sec, kapat, list
     ...moduller.flatMap((m) => m.useAraclar()),
     { id: 'gece', ad: gece ? 'Gündüz kâğıdı' : 'Gece kâğıdı', ne: 'Sayfalar ekranda koyu görünür, dosya değişmez.', es: 'koyu karanlık sayfa', tus: 'G', grup: 'Görünüm', yap: geceDegis },
     { id: 'cift', ad: spread === 'none' ? 'İki sayfa yan yana' : 'Tek sayfa', es: 'görünüm', grup: 'Görünüm', yap: () => sahne.updateSettings({ spread: spread === 'none' ? 'odd' : 'none' }) },
-    { id: 'genislik', ad: 'Genişliğe sığdır', tus: 'Ctrl 0', es: 'yakınlaştır', grup: 'Görünüm', yap: () => sahne.fitWidth() },
+    { id: 'genislik', ad: 'Genişliğe sığdır', tus: 'Ctrl 0', es: 'yakınlaştır', grup: 'Görünüm', yerinde: true, yap: () => sahne.fitWidth() },
     { id: 'tam-sayfa', ad: 'Sayfayı sığdır', es: 'yakınlaştır tam sayfa', grup: 'Görünüm', yap: () => sahne.fitPage() },
     { id: 'gercek', ad: 'Gerçek boyut', es: 'yakınlaştır %100', grup: 'Görünüm', yap: () => sahne.zoomTo(1) },
     { id: 'gorunum-dondur', ad: 'Görünümü döndür', ne: 'Yalnız ekranda; sayfayı kalıcı döndürmez.', es: 'çevir', grup: 'Görünüm', yap: () => sahne.rotateViewBy(90) },
-    { id: 'tema', ad: 'Temayı değiştir', es: 'koyu açık gece', grup: 'Görünüm', yap: temaDegistir },
-    { id: 'kaydet', ad: 'Kaydet', tus: 'Ctrl S', grup: 'Belge', yap: yaz },
+    { id: 'tema', ad: 'Temayı değiştir', es: 'koyu açık gece', grup: 'Görünüm', yerinde: true, yap: temaDegistir },
+    { id: 'kaydet', ad: 'Kaydet', tus: 'Ctrl S', grup: 'Belge', yerinde: true, yap: yaz },
     { id: 'farkli-kaydet', ad: 'Farklı kaydet', ne: 'Başka adla ya da başka yere.', tus: 'Ctrl Shift S', es: 'kopya', grup: 'Belge', yap: farkliYaz },
-    { id: 'yazdir', ad: 'Yazdır', tus: 'Ctrl P', es: 'print yazıcı', grup: 'Belge', Pencere: Yazdir },
-    { id: 'ac', ad: 'PDF aç', tus: 'Ctrl O', grup: 'Belge', yap: sec },
-    { id: 'kapat', ad: 'Belgeyi kapat', tus: 'Ctrl W', grup: 'Belge', yap: kapat },
+    { id: 'yazdir', ad: 'Yazdır', tus: 'Ctrl P', es: 'print yazıcı kitapçık poster', grup: 'Belge', yerinde: true, Pencere: Yazdir },
+    { id: 'ac', ad: 'PDF aç', tus: 'Ctrl O', grup: 'Belge', yerinde: true, yap: sec },
+    { id: 'kapat', ad: 'Belgeyi kapat', tus: 'Ctrl W', grup: 'Belge', yerinde: true, yap: kapat },
   ];
   liste.current = araclar;
   const acilir = { araclar, acik: menu, ac: setMenu };
@@ -236,12 +236,12 @@ function Okuma({ dosya, kaydedildi, kaydediyor, yaz, farkliYaz, sec, kapat, list
         <span className="ayrac" />
         <div className="menuler">
           {IS_SIRASI.map((ad) => (
-            <AracMenusu key={ad} ad={ad} gruplar={gruplari(ad)} {...acilir} />
+            <AracMenusu key={ad} ad={ad} {...acilir} />
           ))}
         </div>
         {/* Dar pencerede yukarıdaki düğmeler saklanır, hepsi bu tek menüde toplanır. */}
         <div className="toplu">
-          <AracMenusu ad="Araçlar" gruplar={IS_SIRASI.flatMap(gruplari)} {...acilir} />
+          <AracMenusu ad="Araçlar" konular={IS_SIRASI} {...acilir} />
         </div>
         {arama !== null && <Arama key={arama} ilk={arama} kapat={() => setArama(null)} />}
         <span className="bosluk" />
@@ -257,7 +257,7 @@ function Okuma({ dosya, kaydedildi, kaydediyor, yaz, farkliYaz, sec, kapat, list
           <button className="ikon" onClick={() => sahne.fitWidth()} title="Genişliğe sığdır (Ctrl 0)" aria-label="Genişliğe sığdır">
             <Simge ad="sigdir" />
           </button>
-          <AracMenusu ad="Görünüm" gruplar={gruplari('Görünüm')} simge="asagi" {...acilir} />
+          <AracMenusu ad="Görünüm" simge="asagi" {...acilir} />
         </div>
         <button className="ikon" aria-pressed={arama !== null} onClick={() => setArama(arama === null ? '' : null)} title="Ara (Ctrl F)" aria-label="Ara">
           <Simge ad="ara" />
@@ -266,6 +266,9 @@ function Okuma({ dosya, kaydedildi, kaydediyor, yaz, farkliYaz, sec, kapat, list
           Ctrl K
         </button>
         <TemaDugmesi />
+        <button className="ikon" onClick={() => b.arac('yazdir')} title="Yazdır (Ctrl P)" aria-label="Yazdır">
+          <Simge ad="yazdir" />
+        </button>
         <button className="dolu" disabled={kaydedildi || kaydediyor} onClick={yaz} title="Ctrl S">
           {kaydediyor ? 'Kaydediliyor' : kaydedildi ? 'Kayıtlı' : 'Kaydet'}
         </button>

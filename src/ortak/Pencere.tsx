@@ -8,11 +8,16 @@ type Ozellik = {
   dugme?: string;
   yap?: () => unknown;
   pasif?: boolean;
+  sinif?: string;
+  /** Sürerken Vazgeç'in yerine Durdur çıkar; durunca `yap` hata fırlatmalıdır. */
+  dur?: () => void;
+  /** Sürerken altta görünen kısa ilerleme yazısı. */
+  durum?: string;
   children?: ReactNode;
 };
 
 /** Bütün araç pencereleri bu kalıptadır: başlık, alanlar, Vazgeç ve tek dolu düğme. Enter onaylar, Escape kapatır. */
-export function Pencere({ baslik, ne, kapat, dugme, yap, pasif, children }: Ozellik) {
+export function Pencere({ baslik, ne, kapat, dugme, yap, pasif, sinif, dur, durum, children }: Ozellik) {
   const [suruyor, setSuruyor] = useState(false);
   const [hata, setHata] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -44,7 +49,7 @@ export function Pencere({ baslik, ne, kapat, dugme, yap, pasif, children }: Ozel
       className="perde"
       onPointerDown={(e) => e.target === e.currentTarget && !suruyor && kapat()}
     >
-      <form ref={form} tabIndex={-1} role="dialog" aria-modal="true" aria-label={baslik} className="pencere" onSubmit={gonder}>
+      <form ref={form} tabIndex={-1} role="dialog" aria-modal="true" aria-label={baslik} className={sinif ? `pencere ${sinif}` : 'pencere'} onSubmit={gonder}>
         <header>
           <strong>{baslik}</strong>
           {ne && <p>{ne}</p>}
@@ -56,8 +61,13 @@ export function Pencere({ baslik, ne, kapat, dugme, yap, pasif, children }: Ozel
           </p>
         )}
         <footer>
-          <button type="button" className="yazi" disabled={suruyor} onClick={kapat}>
-            {yap ? 'Vazgeç' : 'Kapat'}
+          {suruyor && durum && (
+            <span className="durum" role="status">
+              {durum}
+            </span>
+          )}
+          <button type="button" className="yazi" disabled={suruyor && !dur} onClick={suruyor ? dur : kapat}>
+            {!yap ? 'Kapat' : suruyor && dur ? 'Durdur' : 'Vazgeç'}
           </button>
           {yap && (
             <button className="dolu" disabled={suruyor || pasif}>

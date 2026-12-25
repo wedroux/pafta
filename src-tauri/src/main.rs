@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod yazici;
+
 use std::{
     collections::HashMap,
     fs,
@@ -374,6 +376,9 @@ fn yanit_coz(yanit: &[u8]) -> Result<String, String> {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|a| a == yazici::ALT_SUREC) {
+        std::process::exit(yazici::alt_surec());
+    }
     let mut baglam = tauri::generate_context!();
     // Testler ayrı kimlikle çalışır: kullanıcının açık penceresine ve verisine dokunmaz.
     let test = std::env::var("PAFTA_TEST_KIMLIK");
@@ -402,8 +407,13 @@ fn main() {
         })
         .manage(Okunan::default())
         .manage(Ceviri::default())
+        .manage(yazici::Ayarlar::default())
+        .manage(yazici::Baski::default())
         .manage(Bekleyen(Mutex::new(pdf_arg(&args))))
-        .invoke_handler(tauri::generate_handler![bekleyen_dosya, pdf_oku, pdf_kaydet, kaynak_oku, yazi_tipi, klasor_ac, disa_yaz, cevir, cevir_dur])
+        .invoke_handler(tauri::generate_handler![
+            bekleyen_dosya, pdf_oku, pdf_kaydet, kaynak_oku, yazi_tipi, klasor_ac, disa_yaz, cevir, cevir_dur,
+            yazici::yazicilar, yazici::yazici_bilgi, yazici::yazici_paylar, yazici::yazici_ozellik, yazici::yazdir, yazici::yazdir_dur
+        ])
         .run(baglam)
         .expect("Pafta başlatılamadı");
 }
