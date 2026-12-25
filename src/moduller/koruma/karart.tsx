@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { useAnnotation } from '@embedpdf/react/annotation';
+import { useCallback, useEffect, useState } from 'react';
+import { useAnnotation, useAnnotationEvent } from '@embedpdf/react/annotation';
 import { useInteraction, useInteractionState } from '@embedpdf/react/interaction';
-import { usePendingRedactions, useRedaction, useRedactionState } from '@embedpdf/react/redaction';
+import { usePendingRedactions, useRedaction, useRedactionEvent } from '@embedpdf/react/redaction';
 import { usePage } from '@embedpdf/react/runtime';
 import { useBaglam } from '../../modul';
 import { Pencere } from '../../ortak/Pencere';
@@ -39,11 +39,25 @@ export function Taramalar() {
   });
 }
 
+/**
+ * Belgedeki karartma işaretlerinin sayısı. `useRedactionState` bunu her kaydırma adımında bütün sayfaları gezerek sayar ve 820 sayfada
+ * arayüzü dondurur; burada yalnız işaretler değişince ve belge yeniden okununca sayılır.
+ */
+function useIsaretSayisi() {
+  const karartma = useRedaction();
+  const [adet, setAdet] = useState(0);
+  const say = useCallback(() => setAdet(karartma.getPendingCount()), [karartma]);
+  useEffect(say, [say]);
+  useRedactionEvent((k) => k.onPendingChanged, say);
+  useAnnotationEvent((i) => i.onResynced, say);
+  return adet;
+}
+
 export function Serit() {
   const karartma = useRedaction();
   const etkilesim = useInteraction();
   const { activeToolId } = useInteractionState();
-  const adet = useRedactionState((s) => s.pendingCount);
+  const adet = useIsaretSayisi();
   const [onay, setOnay] = useState(false);
   if (!adet && activeToolId !== 'redact') return null;
   return (

@@ -29,21 +29,25 @@ export function edgeBaslat(onek, secenekler) {
   const kapandi = new Promise((r) => p.once('exit', r));
   const cikista = () => { p.kill(); sil(profil); };
   process.once('exit', cikista);
-  return async (s) => {
+  const kapat = async (s) => {
     s.cmd('Browser.close').catch(() => {});
     await Promise.race([kapandi, bekle(3000)]);
     process.off('exit', cikista);
     cikista();
   };
+  // Kaydedilen dosyalar kullanıcının İndirilenler klasörüne değil profile iner, onunla silinir.
+  const indir = (s) => s.cmd('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: profil });
+  return { kapat, indir };
 }
 
 export async function edge({ koyu = false, en = 1280, boy = 860 } = {}) {
   const port = 9400 + Math.floor(Math.random() * 400);
-  const bitir = edgeBaslat('pafta-', ['--headless=new', `--remote-debugging-port=${port}`, `--window-size=${en},${boy}`, 'about:blank']);
+  const { kapat, indir } = edgeBaslat('pafta-', ['--headless=new', `--remote-debugging-port=${port}`, `--window-size=${en},${boy}`, 'about:blank']);
   const s = await baglan(port);
   await s.cmd('Emulation.setDeviceMetricsOverride', { width: en, height: boy, deviceScaleFactor: 1, mobile: false });
   await s.cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: koyu ? 'dark' : 'light' }] });
-  s.kapat = () => bitir(s);
+  await indir(s);
+  s.kapat = () => kapat(s);
   return s;
 }
 

@@ -1,6 +1,6 @@
 [package]
 name = "pafta"
-version = "0.7.0"
+version = "0.7.1"
 description = "Pafta: kişisel PDF aracı"
 edition = "2021"
 

@@ -4,7 +4,8 @@ import { useCapability, usePage, usePageList } from '@embedpdf/react/runtime';
 import { useStage } from '@embedpdf/react/stage';
 import { useBaglam, type Arac, type Baglam, type Modul } from '../../modul';
 import { Yardim } from '../isaret/motor';
-import { ACIK, acikMi, cevir, duzSayfa, geri, ileri, KAPALI, kenarY, noktada, ortulu, satirBul, type Duzen, type Konum } from './satirlar';
+import { ACIK, acikMi, cevir, duzSayfa, geri, ileri, KAPALI, kenarY, noktada, ortulu, type Duzen, type Konum } from './satirlar';
+import { satirlariBul } from './bul';
 import { ayni, takilanlar, takilanYaz, type Takilan } from './takilan';
 import './stil.css';
 
@@ -58,11 +59,7 @@ function incele(belge: DocumentHandle, ref: PageRef, s: SayfaDurumu, yon: Yon, b
     try {
       // İşaretler de çizilir: tablette yazılmış çözüm çoğu zaman işarettir. BMP sıkıştırılmaz, en çabuk o gelir.
       const resim = await belge.page(ref).render.image({ viewport: { kind: 'width', width: 1000 }, rotation: yon, format: 'bmp' });
-      const bit = await createImageBitmap(await resim.blob());
-      const c = new OffscreenCanvas(bit.width, bit.height).getContext('2d', { willReadFrequently: true })!;
-      c.drawImage(bit, 0, 0);
-      bit.close();
-      return satirBul(c.getImageData(0, 0, c.canvas.width, c.canvas.height));
+      return await satirlariBul(await resim.blob());
     } catch (h) {
       console.warn(h);
       return duzSayfa(boy);
