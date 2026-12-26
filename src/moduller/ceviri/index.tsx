@@ -45,7 +45,7 @@ let siradaki = 0;
 const sor = (metin: string): Promise<string> => {
   if (isTauri()) return invoke<string>('cevir', { metin, ...ayar });
   const test = import.meta.env.DEV && (globalThis as { __cevir?: (o: object) => Promise<string> }).__cevir;
-  return test ? test({ metin, ...ayar }) : Promise.reject('Çeviri yalnız Pafta uygulamasında çalışır.');
+  return test ? test({ metin, ...ayar }) : Promise.reject('Çeviri yalnız Pafta PDF uygulamasında çalışır.');
 };
 
 async function cevir(b: Pick<Baglam, 'belgeId' | 'dosya'>, yeni?: Pick<Durum, 'kaynak' | 'nereden' | 'yer'>) {

@@ -175,7 +175,7 @@ function Kabuk() {
   }, [ac, belgeler, degisti]);
 
   useEffect(() => {
-    const ad = !evde && dosya ? `${kisa(dosya.ad)} · Pafta` : 'Pafta';
+    const ad = !evde && dosya ? `${kisa(dosya.ad)} · Pafta PDF` : 'Pafta PDF';
     document.title = ad;
     if (isTauri()) void getCurrentWindow().setTitle(ad);
   }, [evde, dosya]);

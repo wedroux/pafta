@@ -415,7 +415,7 @@ fn main() {
             yazici::yazicilar, yazici::yazici_bilgi, yazici::yazici_paylar, yazici::yazici_ozellik, yazici::yazdir, yazici::yazdir_dur
         ])
         .run(baglam)
-        .expect("Pafta başlatılamadı");
+        .expect("Pafta PDF başlatılamadı");
 }
 
 #[cfg(test)]

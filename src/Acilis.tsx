@@ -97,7 +97,7 @@ export function Acilis({ ac }: { ac: (d: Dosya | null) => void }) {
               <b>{new Date().toLocaleDateString('tr-TR')}</b>
             </div>
             <div className="marka">
-              <b>PAFTA</b>
+              <b>PAFTA PDF</b>
               <TemaDugmesi />
             </div>
           </section>

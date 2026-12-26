@@ -462,7 +462,7 @@ impl Pdfium {
     fn yukle() -> Result<Self, String> {
         let yol: PathBuf = std::env::current_exe().map_err(|e| e.to_string())?.with_file_name("embedpdf.dll");
         unsafe {
-            let m = LoadLibraryW(&HSTRING::from(yol.as_path())).map_err(|_| "Yazdırma dosyası (embedpdf.dll) bulunamadı. Pafta'yı yeniden kur.")?;
+            let m = LoadLibraryW(&HSTRING::from(yol.as_path())).map_err(|_| "Yazdırma dosyası (embedpdf.dll) bulunamadı. Pafta PDF'i yeniden kur.")?;
             macro_rules! bul {
                 ($ad:literal) => {
                     std::mem::transmute(GetProcAddress(m, PCSTR(concat!($ad, "\0").as_ptr())).ok_or(concat!("embedpdf.dll eksik: ", $ad))?)
