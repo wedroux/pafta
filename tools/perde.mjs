@@ -65,8 +65,13 @@ print(json.dumps(l))`, fileURLToPath(new URL('../test/pdf/cozumlu.pdf', import.m
     await tus('ArrowDown', 40); const bes = await kenar(1); await tus(' ', 32, 1, 8); bak('aşağı ok satır açar, Shift Boşluk kapatır', [bes > dort, await kenar(1)], [true, dort]);
     await s.tikla(...(await yer(1, 0.4, 0.335))); await bekle(250); const tik = await kenar(1); bak('örtüye tıklayınca o satıra kadar açılır', tik > 33.5 && tik < 35.5);
     const [kx, ky] = await s.js(`(()=>{const r=document.querySelector('.cozum-kenar').getBoundingClientRect();return [r.x+r.width/2,r.y+6]})()`); const [, hy] = await yer(1, 0.5, 0.2);
-    await s.surukle([[kx, ky], [kx, (ky + hy) / 2], [kx, hy]]); await bekle(200); bak('kenar sürüklenir', Math.abs((await kenar(1)) - 20) < 1);
-    bak('sürüklemek metin seçmez, belgeyi değiştirmez', await s.js(`[getSelection().toString(), document.querySelectorAll('.sekme i').length]`), ['', 0]);
+    await s.surukle([[kx, ky], [kx, (ky + hy) / 2], [kx, hy]]); await bekle(400); bak('kenar sürüklenir', Math.abs((await kenar(1)) - 20) < 1);
+    bak('sürüklemek metin seçmez, belgeyi değiştirmez', await s.js(`[getSelection().toString(), document.querySelectorAll('.metin-balonu').length, document.querySelectorAll('.sekme i').length]`), ['', 0, 0]);
+    // Motorun kendi seçimi tarayıcınınkinden ayrıdır; seçim balonundan anlaşılır.
+    const secili = () => s.js(`!!document.querySelector('.metin-balonu')`), cek = async (n, a, b, adim = 12) => { const [x1, y1] = await yer(n, ...a), [x2, y2] = await yer(n, ...b); await s.surukle(Array.from({ length: adim + 1 }, (_, i) => [x1 + ((x2 - x1) * i) / adim, y1 + ((y2 - y1) * i) / adim])); await bekle(400); };
+    await cek(1, [0.15, 0.3], [0.6, 0.5]); bak('örtünün üstünde sürüklemek alttaki metni seçmez', await secili(), false);
+    await yukari(30); await bosluk(5); await cek(1, [0.13, 0.095], [0.5, 0.13]); bak('açık yerde metin yine seçilir', await secili());
+    { const [x, y] = await s.js(`(()=>{const r=document.querySelector('.cozum-kenar').getBoundingClientRect();return [r.x+r.width/2,r.y+6]})()`); await s.surukle([[x, y], [x, y + 30], [x, y + 60]]); await bekle(400); } bak('perde çekilince eski seçim kalkar', await secili(), false);
     for (let i = 0; i < 14 && (await kenar(1)) !== null; i++) await tus('ArrowDown', 40); bak('sayfa bitince kalkar', await kenar(1), null);
     await bosluk(1); bak('sonraki sayfaya geçer, ilk satırını açar', [await sayfa(), (await kenar(2)) > 0, await kenarEkranda()], [2, true, true]);
     await sayfayaGit(3); await bosluk(1); bak('iki sütun: başlık açık, iki sütun kapalı', [await ortu(3), await ortulu(3, 0.2, 0.3), await ortulu(3, 0.7, 0.3)], [3, true, true]);
@@ -88,7 +93,12 @@ print(json.dumps(l))`, fileURLToPath(new URL('../test/pdf/cozumlu.pdf', import.m
     bak('yan yana sayfada dokunulan sayfa sürer', [(await kenar(2)) > sag, await kenar(1)], [true, 0]);
     await s.js(`document.querySelector('header.ust [aria-label="Genişliğe sığdır"]').focus()`); await tus('Escape', 27);
     // Ekrandan taşan sayfada kenar görünür kalır
-    await ac('tarama.pdf'); await tus('p', 80); await bekle(700); let hep = true; for (let i = 0; i < 24; i++) { await bosluk(1); hep &&= await kenarEkranda(); } bak('uzun sayfada kenar hep ekranda', hep);
+    await ac('tarama.pdf'); await tus('p', 80); await bekle(700);
+    { const ust = () => s.js(`Math.round(${perde(1)}.getBoundingClientRect().top)`), [x, y] = await s.js(`(()=>{const r=document.querySelector('.sahne').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*.7]})()`), once = await ust();
+      const parmak = (type, k) => s.cmd('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: y - k }] });
+      await parmak('touchStart', 0); for (let i = 1; i <= 10; i++) { await parmak('touchMove', i * 15); await bekle(16); } await parmak('touchEnd', 0);
+      await bekle(700); bak('örtünün üstünde parmakla kaydırılır', once - (await ust()) > 80); }
+    let hep = true; for (let i = 0; i < 24; i++) { await bosluk(1); hep &&= await kenarEkranda(); } bak('uzun sayfada kenar hep ekranda', hep);
     await tus('g', 71); await s.cek('perde-gece.png'); bak('gece kâğıdında örtü koyu', await s.js(`getComputedStyle(document.querySelector('.cozum-ortu')).backgroundColor`), 'rgb(31, 43, 40)'); await tus('g', 71);
     await tus('v', 86); bak('öteki kısayollar çalışır', await serit(), 'Boşluk: satır · Enter: paragraf · ↑: geri');
   }

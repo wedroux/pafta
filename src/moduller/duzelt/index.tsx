@@ -5,6 +5,7 @@ import { useInteraction, useInteractionState } from '@embedpdf/react/interaction
 import { usePageEdit } from '@embedpdf/react/page-edit';
 import { usePage, usePageList } from '@embedpdf/react/runtime';
 import { useBaglam, type Arac, type Modul } from '../../modul';
+import { sayfayaGecmesin } from '../../ortak/basis';
 import { kisitDenetle } from '../koruma/belge';
 import type { Onizleme, Sayfa } from './uygula';
 import './stil.css';
@@ -116,11 +117,11 @@ function Katman() {
         return (
           <button
             key={i}
+            ref={sayfayaGecmesin}
             aria-label={`Düzelt: ${s.degisen.get(i) ?? x.metin}`}
             aria-pressed={secili}
             data-degisti={s.degisen.has(i) || undefined}
             style={yer(s.onizleme.find((o) => o.satir === i)?.kutu ?? s.sayfa!.kutular[i])}
-            onPointerDown={(e) => e.stopPropagation()}
             onClick={() => {
               d.secili = { no, satir: i, ilk: s.degisen.get(i) };
               duyur();

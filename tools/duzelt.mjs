@@ -84,6 +84,7 @@ try {
     await s.bas('y', 89); await s.olana(`document.querySelectorAll('.duzelt button').length>5`); bak('Y tuşu açar', await serit(), 'Değiştireceğin satıra tıkla');
     await s.bas('Escape', 27); await bekle(200); bak('Escape kapatır', await serit(), null);
     await basla();
+    { const [a, c] = await s.js(`[1,3].map((i,k)=>{const r=document.querySelectorAll('.duzelt button')[i].getBoundingClientRect();return [r.x+r.width*(k?.7:.2),r.y+r.height/2]})`); await s.surukle(Array.from({ length: 12 }, (_, i) => [a[0] + ((c[0] - a[0]) * i) / 11, a[1] + ((c[1] - a[1]) * i) / 11])); await bekle(400); bak('satırın üstünde sürüklemek metin seçmez', await s.js(`document.querySelectorAll('.metin-balonu').length`), 0); }
     await tikla('Akma gerilmesi 250 MPa olarak ölçüldü.'); await yazdir('Akma gerilmesi 275 MPa olarak hesaplandı.'); await s.olana(`!!document.querySelector('.duzelt img')`, 4000);
     bak('yazarken önizleme var, uyarı yok', [await s.js(`document.querySelectorAll('.duzelt img').length`), await kutu(), await serit()], [1, null, '1 yazı değişti']); await s.cek('duzelt-arayuz.png');
     await s.bas('Enter', 13); await bekle(200); bak('Enter kutuyu kapatır, değişiklik kalır', [await s.js(`!!document.querySelector('.duzelt-kutu')`), await serit()], [false, '1 yazı değişti']);

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import type { DocumentHandle, PageRef } from '@embedpdf/core';
 import { useCapability, usePage, usePageList } from '@embedpdf/react/runtime';
+import { useSelection } from '@embedpdf/react/selection';
 import { useStage } from '@embedpdf/react/stage';
 import { useBaglam, type Arac, type Baglam, type Modul } from '../../modul';
+import { sayfayaGecmesin, suruklenir } from '../../ortak/basis';
 import { Yardim } from '../isaret/motor';
 import { ACIK, acikMi, cevir, duzSayfa, geri, ileri, KAPALI, kenarY, noktada, ortulu, type Duzen, type Konum } from './satirlar';
 import { satirlariBul } from './bul';
@@ -180,9 +182,18 @@ function Katman() {
   const { belge } = useCapability(Yardim);
   const sayfalar = usePageList();
   const sahne = useStage();
+  const secim = useSelection();
   const { koy } = useIsler();
   const kutu = useRef<HTMLDivElement>(null);
   const cizgi = useRef<HTMLDivElement>(null);
+  const cizgiyiTut = useCallback((el: HTMLDivElement | null) => {
+    cizgi.current = el;
+    const birak = suruklenir(el);
+    return () => {
+      cizgi.current = null;
+      birak?.();
+    };
+  }, []);
   const no = sayfalar.findIndex((p) => p.ref.objectNumber === ref.objectNumber) + 1;
   const boy = t.viewHeight / t.viewWidth;
   const yon = t.rotation as Yon;
@@ -209,6 +220,11 @@ function Katman() {
     const k = kutu.current!.getBoundingClientRect();
     return [(e.clientX - k.left) / k.width, (e.clientY - k.top) / k.width];
   };
+  /** Fareyle açılır ya da kapanır; açık yerde seçili metin kaldıysa bırakılır. */
+  const cek = (e: { clientX: number; clientY: number }, satira: boolean) => {
+    if (secim.hasSelection()) secim.clear();
+    koy(d, no, noktada(duzen, nokta(e), satira));
+  };
   const isaretler = takilanlar(b.dosya.yol, b.belgeId).filter((x) => x.sayfa === no && x.b < duzen.bolgeler.length);
   const cizgisi = (k: Konum) => {
     const g = duzen.bolgeler[k.b];
@@ -222,10 +238,10 @@ function Katman() {
         ortulu(duzen, s.konum).map((k, i) => (
           <div
             key={i}
+            ref={sayfayaGecmesin}
             className="cozum-ortu"
             style={{ clipPath: `polygon(${k.map(([x, y]) => `${x * 100}% ${(y / duzen.boy) * 100}%`).join()})` }}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => koy(d, no, noktada(duzen, nokta(e), true))}
+            onClick={(e) => cek(e, true)}
           />
         ))}
       {isaretler.map((x) => (
@@ -233,16 +249,12 @@ function Katman() {
       ))}
       {!acik && (
         <div
-          ref={cizgi}
+          ref={cizgiyiTut}
           className="cozum-kenar"
           data-son={d.son === no || undefined}
           style={cizgisi(s.konum)}
           title="Sürükle"
-          onPointerDown={(e) => {
-            e.stopPropagation();
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && koy(d, no, noktada(duzen, nokta(e), false))}
+          onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && cek(e, false)}
         />
       )}
     </div>
